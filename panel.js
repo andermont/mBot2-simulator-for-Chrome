@@ -1,0 +1,1 @@
+chrome.action.onClicked.addListener(t=>chrome.tabs.sendMessage(t.id,'abrir').catch(()=>chrome.action.setBadgeText({tabId:t.id,text:'F5'})))

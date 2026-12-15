@@ -1,0 +1,56 @@
+{
+  "manifest_version": 3,
+  "name": "AulaBot",
+  "version": "0.7.0",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://ide.mblock.cc/*"
+      ],
+      "js": [
+        "bridge.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://ide.mblock.cc/*"
+      ],
+      "js": [
+        "graph.js",
+        "aula.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Mostrar AulaBot",
+    "default_icon": {
+      "16": "icon16.png",
+      "32": "icon32.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "panel.js"
+  },
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "robot.svg"
+      ],
+      "matches": [
+        "https://ide.mblock.cc/*"
+      ]
+    }
+  ],
+  "description": "Simulador de mBot2 para Chrome."
+}
