@@ -1,0 +1,12 @@
+const fs=require('fs'),assert=require('node:assert/strict')
+const read=n=>fs.readFileSync(__dirname+'/'+n+'.js','utf8')
+const {interpret,loadProject}=Function('return '+read('aula').split('const host=')[0]+read('graph')+'\n'+read('project')+';return {interpret,loadProject}})()')()
+;(async()=>{
+ const [{graph}]=await loadProject(new Blob([fs.readFileSync(process.argv[2] || '../Praktika_2.2_34.mblock')]))
+ let t=0,last='',levels=new Set()
+ await interpret(graph.program('secuencia 2'),s=>{levels.add(s.light);let v=s.led.map(x=>!x?'-':x.join(',')).join('|');if(v!==last){console.log(t,v);last=v}},async ms=>{t+=ms},()=>true)
+ console.log(levels)
+ let prev='',final,start=Date.now()
+ await interpret(graph.program('secuencia 1'),s=>{final=[...s.labels.values()].sort((a,b)=>a.id.localeCompare(b.id)).map(l=>[l.text,l.x,l.y]);let v=JSON.stringify(final);if(v!==prev){console.log(Date.now()-start,v);prev=v}},ms=>new Promise(r=>setTimeout(r,ms)),()=>true)
+ assert.deepEqual(final,[[3,64,52],[4,84,52]])
+})()

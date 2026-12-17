@@ -25,16 +25,17 @@ function compileGraph(blocks){
    if(r.shadow||/^(math_|text$|event_broadcast_menu)/.test(r.opcode))return clean(first(r))
    throw Error('Entrada sin traducir: '+r.opcode)
  }
- function sequence(id,depth=0){
+ function sequence(id,depth=0,one=false){
    const list=[]
    while(id){
      if(depth>50||--budget<0)throw Error('Grafo inválido')
      const b=get(id)
      if(!b)throw Error('Falta un bloque')
-     id=b.next
+     id=one?null:b.next
      if(b.disabled)continue
      const v=k=>input(b,k),sub=k=>sequence(ref(b,k),depth+1)
-     const row=(fields,...inputs)=>list.push({fields,inputs,native:true})
+     const row=(fields,...inputs)=>list.push({fields,inputs,native:true,
+       ...(b.opcode.includes('display_label_show_')?{labelId:String(field(b,'fieldMenu_1')??0),fontSize:Number(v('inputMenu_4'))||12}:{})})
      const name=field(b,'VARIABLE')
      const op=b.opcode.replace(/^cyberpi\.cyberpi_/,'').replace(/^mbot2\.mbot2_/,'')
      switch(op){
@@ -46,6 +47,7 @@ function compileGraph(blocks){
        case 'data_setvariableto':row(['','fija',name,'a'],v('VALUE'));break
        case 'data_changevariableby':row(['','cambia',name,'unidades'],v('VALUE'));break
        case 'event_broadcast':case 'event_broadcastandwait':row([String(v('BROADCAST_INPUT')),'envia']);break
+       case 'display_set_brush_with_r_g_b':row(['pon color de pincel'],v('number_1'),v('number_2'),v('number_3'));break
        case 'display_clear':row(['borra la pantalla']);break
        case 'display_label_show_at_somewhere_with_size':
          if(field(b,'fieldMenu_2')!=='center')throw Error('Posición no admitida')
@@ -62,6 +64,15 @@ function compileGraph(blocks){
  }
  const roots=Object.values(blocks).filter(b=>b.topLevel&&!b.disabled)
  return {
+   isRobot(){return Object.values(blocks).some(b=>/^(cyberpi|mbot2)\./.test(b.opcode))},
+   events(){
+     return [...new Set(roots.map(h=>h.opcode==='event_whenflagclicked'?'@inicio':h.opcode==='event_whenbroadcastreceived'?norm(field(h,'BROADCAST_OPTION')):null).filter(Boolean))]
+   },
+   displayBlock(id){
+     const b=get(id)
+     if(!b||b.disabled||!/^cyberpi\.cyberpi_display_(label_show_|clear$|set_brush_with_r_g_b$)/.test(b.opcode))return null
+     return sequence(id,0,true)
+   },
    eventFor(id){
      const h=get(id)
      if(!h?.topLevel||h.disabled)return null
@@ -71,7 +82,7 @@ function compileGraph(blocks){
    program(n){
      const hits=roots.filter(b=>n==='@inicio'?b.opcode==='event_whenflagclicked':b.opcode==='event_whenbroadcastreceived'&&norm(field(b,'BROADCAST_OPTION'))===norm(n))
      if(!hits.length)throw Error('Evento ausente')
-     return hits.flatMap(h=>sequence(h.next))
+     const parallel=hits.map(h=>sequence(h.next));return parallel.length===1?parallel[0]:[{parallel}]
    },
    routes(){
      const map=new Map()
@@ -79,10 +90,10 @@ function compileGraph(blocks){
        for(let id=h.next;id;){
          if(--budget<0)throw Error('Grafo inválido')
          const b=get(id);if(!b)break
-         if(!b.disabled&&b.opcode==='control_if'){
+         if(!b.disabled&&['control_if','control_if_else'].includes(b.opcode)){
            const exp=input(b,'CONDITION'),send=get(ref(b,'SUBSTACK'))
            if(exp?.op==='='&&exp.values.some(x=>x?.answer)&&send?.opcode.startsWith('event_broadcast')){
-             map.set(String(exp.values.find(x=>!x?.answer)).toUpperCase(),norm(input(send,'BROADCAST_INPUT')))
+             map.set(String(exp.values.find(x=>!x?.answer)).trim().toUpperCase(),norm(input(send,'BROADCAST_INPUT')))
            }
          }
          id=b.next

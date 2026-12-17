@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "AulaBot",
-  "version": "0.7.0",
+  "version": "0.9.1",
   "content_scripts": [
     {
       "matches": [
@@ -18,7 +18,7 @@
         "https://ide.mblock.cc/*"
       ],
       "js": [
-        "graph.js",
+        "graph.js", "project.js",
         "aula.js"
       ],
       "run_at": "document_idle"

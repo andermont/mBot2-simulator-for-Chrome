@@ -4,9 +4,9 @@
 
 Prueba tus programas de mBot2 en [mBlock](https://ide.mblock.cc/) sin conectar un robot. El simulador aparece en el propio editor de Chrome. Puedes ver los LED, la pantalla y los movimientos mientras cambias los bloques.
 
-**[Descargar AulaBot.zip](https://github.com/andermont/AulaBot/releases/latest/download/AulaBot.zip)** · [Todas las versiones](https://github.com/andermont/AulaBot/releases)
+**[Descargar AulaBot.zip](https://github.com/andermont/AulaBot/raw/refs/heads/main/AulaBot.zip)** · [Versiones anteriores](https://github.com/andermont/AulaBot/releases)
 
-## Instalación
+## Instalación de AulaBot 0.9.1
 
 1. Descarga el ZIP y descomprímelo en una carpeta que quieras conservar.
 2. Escribe `chrome://extensions` en la barra de direcciones de Chrome.
@@ -14,7 +14,7 @@ Prueba tus programas de mBot2 en [mBlock](https://ide.mblock.cc/) sin conectar u
 4. Selecciona la carpeta que contiene `manifest.json`.
 5. Abre o recarga [mBlock](https://ide.mblock.cc/) y usa el editor en español.
 
-Para actualizar, sustituye los archivos en esa misma carpeta y pulsa **Recargar** en la ficha de AulaBot.
+**Para actualizar desde una versión anterior**, descarga el ZIP del enlace de arriba y extrae su contenido en la misma carpeta, sustituyendo los archivos. En chrome://extensions pulsa el icono de recargar de AulaBot. Guarda tus cambios en mBlock y recarga cada pestaña abierta. Comprueba que el simulador indica 0.9.1. Si sigue apareciendo la versión anterior, comprueba que no hayas creado una subcarpeta al descomprimir.
 
 ## Uso
 
@@ -29,7 +29,7 @@ Pulsa el robot para plegarlo o arrástralo para moverlo. Con clic derecho se abr
 4. Prueba otro programa con avance de 20 cm, giro de 90 grados a la derecha y avance de 10 cm. Arrastra antes el robot al centro.
 
 ## Alcance
-El intérprete procesa variables escalares, operaciones aritméticas y lógicas básicas, si/si no, esperas, repeticiones, por siempre, hasta que, mensajes, brillo, LED RGB, una etiqueta, borrado de pantalla, tonos por frecuencia, avance, retroceso, giro y algunos bloques de velocidad. Las acciones asociadas a un mensaje se procesan en serie. Cada ejecución nueva reinicia el estado y cancela la anterior. Los bucles y esperas tienen límites de protección.
+El intérprete procesa variables escalares, operaciones aritméticas y lógicas básicas, si/si no, esperas, repeticiones, por siempre, hasta que, mensajes, brillo, LED RGB, varias etiquetas y cambios de color, borrado de pantalla, tonos por frecuencia, avance, retroceso, giro y algunos bloques de velocidad. Se pueden simular varios programas asociados al mismo mensaje en paralelo. Cada ejecución nueva reinicia el estado y cancela la anterior. Los bucles y esperas tienen límites de protección.
 
 La representación es aproximada. Se usan 3 píxeles por cm, rueda de 6,5 cm y separación estimada de 12 cm para velocidades diferenciales. El recorrido visible está limitado por la ventana. No hay colisiones, pista, lectura física de sensores, audio grabado, conectividad, listas, bloques personalizados ni ejecución simultánea equivalente al robot. El texto y el orden visual de los campos afectan al reconocimiento. No se garantiza compatibilidad con todas las variantes. Si hay un robot conectado, mBlock podría enviarle instrucciones independientemente de la simulación.
 

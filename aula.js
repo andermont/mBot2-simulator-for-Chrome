@@ -37,7 +37,27 @@ function read(g){
  otherwise=sub[1]?read(sub[1]):[]
  for(const c of sub)children.splice(children.indexOf(c),1)
  }
- rows.push({fields,body,otherwise,inputs})
+ const title=norm(fields.join(' '))
+ const ordered=()=>args.slice().sort((a,b)=>a.getBoundingClientRect().left-b.getBoundingClientRect().left).map(expression)
+ if(/encendido en ro:/.test(title)&&args.length===4){
+   rows.push({fields:['','','','','encendido en Ro:'],inputs:ordered(),native:true})
+   g=children[0];continue
+ }
+ if(/apaga led/.test(title)&&args.length===1){
+   rows.push({fields:['','apaga LED'],inputs:ordered(),native:true})
+   g=children[0];continue
+ }
+ if(title.includes('color de pincel')&&args.length===3)inputs.splice(0,3,...ordered())
+ const display=/muestra etiqueta|mostrar etiqueta|centrado en la pantalla/.test(title)
+ if(display){
+   const params=ordered().filter(x=>typeof x!=='string'||! /^(pequeño|mediano|grande|small|medium|large)$/i.test(x))
+   if(title.includes('en x:')&&params.length>=3)inputs.splice(0,inputs.length,params[0],...params.slice(-2))
+   const size=fields.find(x=>/^(pequeño|mediano|grande)$/i.test(x))||'pequeño'
+   if(title.includes('en x:'))fields.splice(0,fields.length,'','','',size,'muestra etiqueta','en X:')
+   else if(title.includes('centrado en la pantalla'))fields.splice(0,fields.length,'',size,'centrado en la pantalla')
+ }
+ const id=display?[...g.querySelectorAll('text')].find(t=>t.closest('g[data-shapes]')===g&&/^\d+$/.test(t.textContent.trim())):null
+ rows.push({fields,body,otherwise,inputs,...(display?{labelId:id?.textContent.trim()||'0'}:{})})
  g=children[0]
  }
  return rows
@@ -62,9 +82,7 @@ if(typeof document!=='undefined')document.addEventListener('aulabot07:reply',e=>
    if(!connected)return
    lastEvent=Date.now()
    const name=norm(msg.event)
-   if(!device())tab('Dispositivos')
-   const current=token
-   setTimeout(()=>{if(current===token&&device())run(name)},180)
+   if(name)receive(name)
    return
  }
  connected=msg.listening===true
@@ -78,7 +96,7 @@ function program(n){
 
  const matches=hats(n)
  if(!matches.length)throw Error('No se encuentra el evento '+n+' en Dispositivos.')
- return matches.flatMap(h=>read(h).slice(1))
+ const parallel=matches.map(h=>read(h).slice(1));return parallel.length===1?parallel[0]:[{parallel}]
 }
 let audio,osc
 function silence(){if(osc){osc.stop();osc.disconnect();osc=null}}
@@ -89,8 +107,10 @@ function tone(hz){
  osc=audio.createOscillator();osc.frequency.value=clamp(hz,20,16000)
  const gain=audio.createGain();gain.gain.value=.035;osc.connect(gain);gain.connect(audio.destination);osc.start()
 }
-async function interpret(rows,draw,pause,active){
+async function interpret(rows,draw,pause,active,resolve=program,screen={labels:new Map()}){
  const vars=Object.create(null),state={vars,light:100,led:Array(5).fill(null),label:null,angle:0,dx:0,dy:0}
+ state.labels=screen.labels
+ let brush=screen.brush||'#ffffff'
  let count=0,startTime=Date.now(),halt=false,speed=0,spin=0
  const num=x=>{let v=Number(vars[x]??String(x).replace(',','.'));if(!Number.isFinite(v))throw Error('Valor no reconocido: '+x);return v}
  function value(x){
@@ -118,12 +138,17 @@ async function interpret(rows,draw,pause,active){
  }
  async function move(cm,ms){
  const frames=clamp(Math.ceil(ms/30),1,2000)
- for(let j=0;j<frames&&active();j++){state.angle+=spin*ms/1000/frames;const rad=state.angle*Math.PI/180;state.dx+=Math.sin(rad)*cm/frames;state.dy-=Math.cos(rad)*cm/frames;draw(state);await pause(ms/frames)}
+ for(let j=0;j<frames&&active()&&!halt;j++){state.angle+=spin*ms/1000/frames;const rad=state.angle*Math.PI/180;state.dx+=Math.sin(rad)*cm/frames;state.dy-=Math.cos(rad)*cm/frames;draw(state);await pause(ms/frames)}
  }
  async function play(list,depth=0){
  if(depth>32)throw Error('Demasiados mensajes anidados')
- for(const {fields:f,body,otherwise,inputs=[],native=false} of list){
+ for(const {parallel,fields:f,body,otherwise,inputs=[],native=false,labelId="0",fontSize} of list){
  if(!active()||halt)return
+ if(parallel){
+   try{await Promise.all(parallel.map(branch=>play(branch,depth+1)))}
+   catch(error){halt=true;throw error}
+   continue
+ }
  if(++count%500===0){draw(state);await pause(16)}
  let [a,b,c,d]=f
  const full=norm(f.join(' ')),args=()=>inputs.map(value)
@@ -135,8 +160,8 @@ async function interpret(rows,draw,pause,active){
  while(active()&&!halt&&(!full.includes('hasta que')||!arg(0,false))){await play(body,depth+1);draw(state);await pause(16)}
  continue
  }
- if(full.includes('espera hasta que')){while(active()&&!arg(0,false))await pause(25);continue}
- if(f.some(t=>/^env[ií]a/.test(t))){await play(program(a),depth+1);continue}
+ if(full.includes('espera hasta que')){while(active()&&!halt&&!arg(0,false))await pause(25);continue}
+ if(f.some(t=>/^env[ií]a/.test(t))){await play(resolve(a),depth+1);continue}
  if(/detener todos los sonidos|parar todos los sonidos/.test(full)){silence();continue}
  if(/detener todo|detener este programa|parar todo/.test(full)){halt=true;silence();return}
  if(full.includes('reiniciar cronómetro')){startTime=Date.now();continue}
@@ -160,7 +185,7 @@ async function interpret(rows,draw,pause,active){
  if(full.includes('para motor')){speed=0;spin=0;continue}
  if(!body&&f.includes('girar a la')){
  const deg=num(arg(0,a))*(full.includes('derecha')?1:-1),start=state.angle
- for(let j=1;j<=48&&active();j++){state.angle=start+deg*(1-Math.cos(Math.PI*j/48))/2;draw(state);await pause(30)}
+ for(let j=1;j<=48&&active()&&!halt;j++){state.angle=start+deg*(1-Math.cos(Math.PI*j/48))/2;draw(state);await pause(30)}
  continue
  }
  if(f.includes('fija')||f.includes('cambia')){
@@ -186,17 +211,22 @@ async function interpret(rows,draw,pause,active){
  if(inputs[3]?.variable||Object.hasOwn(vars,d))[b,c,d,a]=rgb
  else [a,b,c,d]=rgb
  }else if(f.includes('encendido en Ro:')&&Object.hasOwn(vars,d))[a,b,c,d]=[d,a,b,c]
- if(a==='borra la pantalla')state.label=null
- else if(f.includes('muestra etiqueta')&&f.includes('en X:'))state.label={text:arg(0,a),x:num(arg(1,b)),y:num(arg(2,c)),size:({pequeño:12,mediano:16,grande:24})[d]||12}
- else if(f.includes('centrado en la pantalla'))state.label={text:arg(0,a),x:80,y:64,size:({pequeño:12,mediano:16,grande:24})[b]||12,center:true}
- else if(f.includes('escribe'))state.label={text:arg(0,a),x:0,y:0,size:12}
+ if(full.includes('color de pincel')&&inputs.length===3){
+   screen.brush=brush='#'+args().map(x=>Math.round(clamp(num(x),0,255)).toString(16).padStart(2,'0')).join('')
+   continue
+ }
+ if(full==='borra la pantalla'){state.label=null;state.labels.clear()}
+ else if(f.includes('muestra etiqueta')&&f.includes('en X:'))state.label={id:labelId,color:brush,text:arg(0,a),x:num(arg(1,b)),y:num(arg(2,c)),size:fontSize||({pequeño:12,mediano:16,grande:24})[d]||12}
+ else if(f.includes('centrado en la pantalla'))state.label={id:labelId,color:brush,text:arg(0,a),x:80,y:64,size:fontSize||({pequeño:12,mediano:16,grande:24})[b]||12,center:true}
+ else if(f.includes('escribe'))state.label={id:labelId,color:brush,text:arg(0,a),x:0,y:0,size:12}
  else if(f.includes('fijar brillo a'))state.light=num(arg(0,a))
  else if(f.includes('aumenta brillo de LED un'))state.light+=num(arg(0,a))
  else if(b==='apaga LED'||f.includes('encendido en Ro:')){
  let color=b==='apaga LED'?null:[num(b),num(c),num(d)].map(v=>clamp(v,0,255))
- if(a==='todos'||a==='all')state.led.fill(color)
+ if(['todos','all','todas'].includes(norm(a).replaceAll('\u0022','')))state.led.fill(color)
  else{let pos=num(a);if(!Number.isInteger(pos)||pos<1||pos>5)throw Error('LED fuera de rango');state.led[pos-1]=color}
  }else throw Error('Bloque no admitido: '+f.join(' '))
+ if(state.label)state.labels.set(state.label.id,state.label)
  state.light=clamp(state.light,0,100)
  }
  }
@@ -208,7 +238,7 @@ const host=document.createElement('div')
 host.style.cssText='all:initial;position:fixed;z-index:2147483647;display:block;container-type:inline-size;transition:width .23s,height .23s,left .23s,top .23s'
 document.documentElement.append(host)
 const root=host.attachShadow({mode:'closed'})
-root.innerHTML="<style>\n:host{all:initial}\nbutton{display:block;position:relative;width:100%;height:100%;border:0;padding:0;background:transparent;outline-offset:3px;cursor:grab;touch-action:none;user-select:none;filter:drop-shadow(0 6px 6px #06234742) drop-shadow(0 1px 1px #0003)}\nbutton:active{cursor:grabbing}\nbutton:focus-visible{outline:2px solid #1979dc;border-radius:22%}\nfigure{margin:0;position:absolute;inset:0;pointer-events:none;transform-origin:50% 50%;transition:transform 34ms linear;will-change:transform}\nimg{width:100%;position:absolute;left:0;top:7.407407%}\ncanvas{position:absolute;left:20.37037%;top:28.14815%;width:59.25926%;height:47.40741%;border-radius:5%}\ndiv{position:absolute;left:22.59259%;top:20.37037%;width:54.81481%;height:4.81481%;display:flex;gap:1.35135%}\ni{border-radius:1.85cqw;flex:1;background:#45566a}\nsmall{position:absolute;right:19%;bottom:14.5%;font:500 3cqw/1 system-ui;color:#08456c;font-variant-numeric:tabular-nums}\nbutton[aria-expanded=false] :is(canvas,div,small){display:none}\nbutton[data-error] canvas{outline:2px solid #ff795f}\n@media(prefers-reduced-motion:reduce){figure{transition:none!important;transform:none!important}}\n</style>\n<button aria-expanded=\"true\" aria-label=\"Plegar robot\"><figure><img alt=\"\" draggable=\"false\"><canvas width=\"640\" height=\"512\"></canvas><div><i></i><i></i><i></i><i></i><i></i></div><small></small></figure></button>\r\n"
+root.innerHTML="<style>\n:host{all:initial}\nbutton{display:block;position:relative;width:100%;height:100%;border:0;padding:0;background:transparent;outline-offset:3px;cursor:grab;touch-action:none;user-select:none;filter:drop-shadow(0 6px 6px #06234742) drop-shadow(0 1px 1px #0003)}\nbutton:active{cursor:grabbing}\nbutton:focus-visible{outline:2px solid #1979dc;border-radius:22%}\nfigure{margin:0;position:absolute;inset:0;pointer-events:none;transform-origin:50% 50%;transition:transform 34ms linear;will-change:transform}\nimg{width:100%;position:absolute;left:0;top:7.407407%}\ncanvas{position:absolute;left:20.37037%;top:21.48148%;width:59.25926%;height:47.40741%;border-radius:5%}\nfigure>div{position:absolute;left:22.59259%;top:71.85185%;width:54.81481%;height:4.81481%;display:flex;gap:1.35135%}\ni{border-radius:1.85cqw;flex:1;background:#45566a}\nsmall{position:absolute;right:19%;bottom:14.5%;font:500 3cqw/1 system-ui;color:#08456c;font-variant-numeric:tabular-nums}\nbutton[aria-expanded=false] :is(canvas,div,small){display:none}\nbutton[data-error] canvas{outline:2px solid #ff795f}\n@media(prefers-reduced-motion:reduce){figure{transition:none!important;transform:none!important}}\n</style>\n<button aria-expanded=\"true\" aria-label=\"Plegar robot\"><figure><img alt=\"\" draggable=\"false\"><canvas width=\"640\" height=\"512\"></canvas><div><i></i><i></i><i></i><i></i><i></i></div><small></small></figure></button>\r\n"
 const $=s=>root.querySelector(s),button=$('button'),ctx=$('canvas').getContext('2d')
 $('img').src=chrome.runtime.getURL('robot.svg')
 $('small').textContent='v'+chrome.runtime.getManifest().version
@@ -240,7 +270,7 @@ function show(){if(!host.isConnected)document.documentElement.append(host);folde
 chrome.runtime.onMessage.addListener(msg=>{if(msg==='abrir')show()})
 ctx.scale(4,4)
 let previous=0
-function paint({vars,label,light,led,angle,dx=0,dy=0}){
+function paint({vars,labels,light,led,angle,dx=0,dy=0}){
  const body=$('figure')
  body.style.transitionDuration=Math.abs(previous-angle)>45?'0s':'34ms'
  const turn=docked?Math.min(1,Math.abs(Math.sin(angle*Math.PI/360))*5):0
@@ -248,24 +278,45 @@ function paint({vars,label,light,led,angle,dx=0,dy=0}){
  const tx=Math.max(pad-x,Math.min(innerWidth-pad-x,dx*3)),ty=Math.max(pad-y,Math.min(innerHeight-pad-y,dy*3))
  body.style.transform=(dx||dy?'translate('+tx+'px,'+ty+'px) ':'')+'translate('+(-10*turn)+'%,'+(-20*turn)+'%) rotate('+angle+'deg)';previous=angle
  ctx.clearRect(0,0,160,128)
- if(label){
+ for(const label of labels?.values()||[]){
  const txt=String(label.text)
- ctx.font='600 '+(label.center?(txt.length<3?64:36):Math.min(28,label.size*2))+'px "Segoe UI",sans-serif'
- ctx.textAlign=label.center?'center':'left';ctx.textBaseline=label.center?'middle':'top';ctx.fillStyle='#f7fbff'
- ctx.fillText(txt,label.center?80:label.x+3,label.center?51:2+label.y*.71,label.center?154:Math.max(1,154-label.x))
+ ctx.font='600 '+label.size+'px "Segoe UI",sans-serif'
+ ctx.textAlign=label.center?'center':'left';ctx.textBaseline=label.center?'middle':'top';ctx.fillStyle=label.color||'#ffffff'
+ ctx.fillText(txt,label.center?80:label.x,label.center?64:label.y)
  }
- const info=Object.entries(vars).map(([k,v])=>k+' '+v)
- if(led.some(Boolean))info.push('brillo '+light+'%')
- ctx.font='500 12px "Segoe UI",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#9ddaff'
- if(info.length)ctx.fillText(info.join('   ·   '),80,116,150)
  root.querySelectorAll('i').forEach((el,i)=>{const rgb=led[i]?'rgb('+led[i].map(v=>Math.round(v*light/100)).join(',')+')':'#45566a';el.style.background=rgb;el.style.boxShadow=led[i]&&light?'0 0 9px '+rgb:'none'})
 }
-let token=0
-function stop(){token++;silence();button.removeAttribute('data-error');button.title=''}
-async function run(n){
+let token=0,screen={labels:new Map()}
+const warning=document.createElement('span')
+warning.setAttribute('role','status')
+warning.style.cssText='position:absolute;bottom:10%;left:5%;width:90%;box-sizing:border-box;padding:6px;border-radius:6px;background:#492416;color:#fff4ea;white-space:normal;overflow-wrap:anywhere;font:13px/1.3 system-ui;pointer-events:none'
+warning.hidden=true
+button.append(warning)
+function warn(message){
+ button.dataset.error=''
+ button.title=message
+ warning.textContent=message
+ warning.hidden=false
+}
+function stop(){warning.hidden=true;token++;silence();button.removeAttribute('data-error');button.title=''}
+async function receive(name){
+ const id=++pending
+ const current=token
+ if(!device())tab('Dispositivos')
+ for(let i=0;i<50;i++){
+   await delay()
+   if(id!==pending||current!==token)return
+   if(!device()&&!hats(name).length&&!capture()?.isRobot())continue
+   try{const rows=program(name);if(rows.length)return run(name,k=>k===name?rows:program(k))}catch{}
+ }
+ if(current===token&&id===pending){warn('No se encontró '+name+'. Clic derecho para abrir el archivo.')}
+}
+let pending=0
+async function run(n,lookup=program,report=()=>{},single=false){
+ if(!single)screen={labels:new Map()}
  stop();const id=token
- try{await interpret(program(n),paint,ms=>new Promise(r=>setTimeout(r,ms)),()=>token===id)}
- catch(err){if(token===id){button.dataset.error='';button.title=err.message;console.warn(err.message)}}
+ try{await interpret(lookup(n),paint,ms=>new Promise(r=>setTimeout(r,ms)),()=>token===id,lookup,screen);if(token===id)report('Fin de '+n)}
+ catch(err){if(token===id){warn(err.message);report(err.message);console.warn(err.message)}}
 }
 button.oncontextmenu=e=>{
  e.preventDefault()
@@ -275,7 +326,29 @@ button.oncontextmenu=e=>{
  const status=document.createElement('p')
  status.textContent=(graph?'Blockly disponible':'Lectura del editor')+' · '+(connected?'Mensajes API':'Mensajes por bloques')+' · Último: '+source
  box.append(status)
- box.style.cssText='position:fixed;inset:auto 12px 12px auto;margin:0;padding:16px;border:1px solid #37526c;border-radius:16px;color:white;background:#12243a;font:14px system-ui;box-shadow:0 6px 24px #0003'
+
+ const picker=document.createElement('input'),actions=document.createElement('div')
+ picker.type='file';picker.accept='.mblock'
+ picker.onchange=async()=>{
+   actions.replaceChildren()
+   try{
+     const robots=await loadProject(picker.files[0])
+     status.textContent='Simulación local del archivo seleccionado'
+     for(const {graph,name,choices} of robots)for(const event of graph.events()){
+       const action=document.createElement('button')
+       const keys=[...choices].filter(([,v])=>v===event).map(([k])=>k)
+       action.textContent=[name,...keys,event].join(' · ')
+       action.style.cssText='width:auto;height:auto;color:white;background:#235475;padding:6px;margin:4px;cursor:pointer'
+       action.onclick=()=>{status.textContent='Ejecutando '+event;run(event,n=>graph.program(n),msg=>status.textContent=msg)}
+       actions.append(action)
+     }
+     const missing=robots.flatMap(({choices,graph})=>[...choices].filter(([,n])=>!graph.events().includes(n)).map(([k,n])=>k+' → '+n))
+     if(missing.length)status.textContent='Falta receptor en el robot para '+missing.join(', ')
+     else if(!actions.children.length)status.textContent='No hay eventos compatibles'
+   }catch(err){status.textContent=err.message}
+ }
+ box.append('Probar archivo .mblock',picker,actions)
+ box.style.cssText='max-height:85vh;overflow:auto;position:fixed;inset:12px auto auto 12px;margin:0;padding:16px;border:1px solid #37526c;border-radius:16px;color:white;background:#12243a;font:14px system-ui;box-shadow:0 6px 24px #0003'
  for(const [name,title,min,max] of [['distancia','Distancia (cm)',0,300],['luz','Luz (%)',0,100],['sonido','Sonido (%)',0,100],['linea','Desviación de línea',-100,100],['A','Botón A'],['B','Botón B']]){
  const label=document.createElement('label'),input=document.createElement('input'),out=document.createElement('output')
  label.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:6px;margin:6px 0'
@@ -292,6 +365,14 @@ button.oncontextmenu=e=>{
 
 let down=null
 function receiver(target){
+ const stack=target.closest?.(selector)
+ if(stack?.matches('g[data-shapes=stack]')&&stack.closest('.blocklyBlockCanvas')&&!stack.closest('.blocklyFlyout')&&!target.closest('.blocklyEditableText,.blocklyDropdownText')){
+   let rows
+   try{rows=capture()?.displayBlock(stack.getAttribute('data-id'))}catch{}
+   if(!rows&&/muestra etiqueta|centrado en la pantalla|borra la pantalla|color de pincel/.test(norm(words(stack).join(' '))))rows=[read(stack)[0]]
+   if(rows)return {hat:stack,rows}
+   return null
+ }
  const hat=target.closest?.('.blocklyBlockCanvas > g[data-shapes=hat]')
  if(!hat||target.closest(selector)!==hat)return null
  const info=capture()?.eventFor(hat.getAttribute('data-id'));if(info)return {hat,name:info}
@@ -313,7 +394,8 @@ document.addEventListener('pointerup',e=>{
  if(!d||d.id!==e.pointerId||Math.hypot(e.clientX-d.x,e.clientY-d.y)>5)return
  if(receiver(document.elementFromPoint(e.clientX,e.clientY))?.hat!==d.hat)return
  if(!document.querySelector('.blocklyBlockCanvas [data-category^="cate_"]')&& ![...document.querySelectorAll('button')].some(b=>b.textContent.includes('En vivo')))return
- run(d.name)
+ if(d.rows)run("pantalla",()=>d.rows,()=>{},true)
+ else run(d.name)
 },true)
 function routes(){
  const graph=capture()
@@ -322,10 +404,10 @@ function routes(){
  const map=new Map()
  for(const h of document.querySelectorAll('.blocklyBlockCanvas > g[data-shapes=hat]')){
  if(!words(h).includes('cuando clic en'))continue
- for(const {fields:f,body} of read(h)){
- if(f[0]!=='respuesta'||f[2]!=='='||!body)continue
+ for(const {parallel,fields:f,body} of read(h)){
+ if(!body||!f.includes('=')||!f.includes('respuesta'))continue
  const send=body.find(r=>/^env[ií]a/.test(r.fields[1]))
- if(send)map.set(f[1].toUpperCase(),send.fields[0].toLowerCase())
+ const key=f.find(x=>!['si','entonces','si no','=','respuesta'].includes(norm(x)));if(send&&key)map.set(key.toUpperCase(),norm(send.fields[0]))
  }
  }
  return map
@@ -342,18 +424,17 @@ async function submit(input){
  if(!map.size){tab('Objetos');for(let j=0;j<20&&id===token&&!map.size;j++){await delay();map=routes()}}
  if(id!==token)return
  const choice=map.get(letter)
- if(!choice){button.dataset.error='';return}
- tab('Dispositivos')
- for(let j=0;j<25&&id===token;j++){await delay();try{program(choice);break}catch{}}
- if(id===token&&lastEvent<since)run(choice)
+ if(!choice){if(!map.size){warn('No se pudieron leer los mensajes. Clic derecho para probar el archivo.');return}warn('Sin secuencia para '+letter+'. Clic derecho para probar el archivo.');return}
+ if(id===token&&lastEvent<since)receive(choice)
 }
 
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.question-area input'))submit(e.target)},true)
 document.addEventListener('click',e=>{
  if(e.target.closest('.question-area button'))submit(document.querySelector('.question-area input'))
- if(e.target.closest('.btn-greenflag')){capture();stop();paint({vars:{},label:null,led:[],angle:0,light:100});if(device()&&(hats('@inicio').length||snapshot))try{program('@inicio');run('@inicio')}catch{}}
+ if(e.target.closest('.btn-greenflag')){capture();stop();screen={labels:new Map()};paint({vars:{},label:null,led:[],angle:0,light:100});if(device()&&(hats('@inicio').length||snapshot))try{program('@inicio');run('@inicio')}catch{}}
  if(e.target.closest('.btn-stopall'))stop()
 },true)
 capture();setInterval(()=>{if(!host.isConnected)document.documentElement.append(host)},1200)
 })()
+
 
