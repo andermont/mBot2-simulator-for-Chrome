@@ -1,30 +1,26 @@
-<img src="extension/toolbar128.png" width="80" alt="Robot mBot2 Simulator">
+# <img src="extension/toolbar128.png" width="44" alt=""> mBot2 Simulator
 
-# mBot2 Simulator
+Prueba tus programas de mBot2 en [mBlock](https://ide.mblock.cc/) sin conectar un robot. El simulador usa el idioma del editor, español o inglés.
 
-[English](README.md) · **Español** · [Historial de cambios en inglés](CHANGELOG.md)
-
-Prueba tus programas de mBot2 en [mBlock](https://ide.mblock.cc/) sin conectar un robot. El simulador aparece en el propio editor de Chrome. Puedes ver los LED, la pantalla y los movimientos mientras cambias los bloques.
-
-**[Descargar mBot2 Simulator · beta 0.11.0](https://github.com/andermont/mBot2-simulator-for-Chrome/raw/refs/heads/main/mBot2-Simulator.zip)**
-
-Esta beta mejora la lectura de bucles, listas, mensajes, servos, tiras LED y sensores RGB en español e inglés. Si al importar un ejercicio aparece «Entrada de lista ambigua», haz clic derecho en el robot y abre ahí el archivo `.mblock`.
-
-Para los bloques de IA, nube y clima, inicia sesión en mBlock y selecciona el modo **Cargar**.
+**[Descargar ZIP · 0.11.1](https://github.com/andermont/mBot2-simulator-for-Chrome/raw/refs/heads/main/mBot2-Simulator.zip)** · [English](README.md) · [Historial de cambios en inglés](CHANGELOG.md)
 
 ## Instalación en Chrome
 
-1. Descarga el ZIP del enlace de arriba y descomprímelo en una carpeta que quieras conservar.
-2. Escribe `chrome://extensions` en la barra de direcciones de Chrome.
+1. Descarga y descomprime el ZIP.
+2. Abre `chrome://extensions`.
 3. Activa **Modo de desarrollador** y pulsa **Cargar descomprimida**.
-4. Selecciona la carpeta que contiene `manifest.json`.
-5. Abre o recarga [mBlock](https://ide.mblock.cc/) y usa el editor en español o inglés. El panel del simulador está en español.
+4. Selecciona la carpeta.
+5. Abre o recarga [mBlock](https://ide.mblock.cc/) y selecciona **Dispositivos → mBot2**.
 
 ## Actualizar
 
-**Si ya lo tienes instalado**, descomprime el ZIP en la carpeta que cargaste en Chrome y sustituye los archivos. Pulsa Recargar en la ficha de la extensión en `chrome://extensions`. Guarda tu ejercicio y recarga la pestaña de mBlock. El robot debe mostrar la versión **0.11.0**.
+**Si ya lo tienes instalado**, descomprime el ZIP en la carpeta que cargaste en Chrome y sustituye los archivos. Pulsa Recargar en la ficha de la extensión en `chrome://extensions`. Guarda tu ejercicio y recarga la pestaña de mBlock. El robot debe mostrar la versión **0.11.1**.
 
 ## Uso
+
+Puedes ver los LED, la pantalla y los movimientos mientras cambias los bloques. Para los bloques de IA, nube y clima, inicia sesión en mBlock y selecciona el modo **Cargar**.
+
+Si al importar un ejercicio aparece «Entrada de lista ambigua», haz clic derecho en el robot y abre ahí el archivo `.mblock`.
 
 Selecciona Dispositivos → mBot2 en la vista Bloques. Pulsa un encabezado amarillo «al recibir», la bandera o el evento de inicio. El botón rojo cancela la simulación. También se admiten preguntas del Panda con condiciones simples de igualdad y envío de un mensaje. La extensión cambia entre Objetos y Dispositivos para leerlos. No requiere exportación ni la variable Secuencia.
 
@@ -55,7 +51,7 @@ Por defecto se graban los sonidos del programa. **Activar micro una vez** pide a
 
 Para probar el código directamente, desactiva la copia anterior, carga la carpeta [extension](extension/) desde `chrome://extensions` y recarga mBlock.
 
-Ejecuta `node test/all.cjs` desde la carpeta del proyecto. Consulta la [comparativa con la beta 0.9.4](test/COMPARISON.md) y las [pruebas locales](test/README.md). Ejecuta `node test/stress.cjs` para repetir las [100.000 pruebas internas](test/STRESS.md). Las [pruebas en Chrome](test/README.md#classroom-integration-in-the-live-editor) usan una copia de la extensión preparada para ello.
+Ejecuta `node test/all.cjs` desde la carpeta del proyecto. Consulta la [comparativa con la 0.9.4](test/COMPARISON.md) y las [pruebas locales](test/README.md). Ejecuta `node test/stress.cjs` para repetir las [100.000 pruebas internas](test/STRESS.md). Las [pruebas en Chrome](test/README.md#classroom-integration-in-the-live-editor) usan una copia de la extensión preparada para ello.
 
 ## 0.7.0 · Integración experimental
 

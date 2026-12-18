@@ -445,6 +445,7 @@ function serviceRuntime(state,screen,s,media){
 }
 
 function servicePanel(box,s,media){
+ const {t,bind,label:uiLabel,message}=robotUI
  // The settings dialog can cover the robot, so keep the live timer by the controls.
  const clock=document.createElement('div')
  clock.dataset.micClock=''
@@ -456,64 +457,73 @@ function servicePanel(box,s,media){
   const p=media.progress()
   clock.hidden=!p
   if(!p)return
-  const label={recording:'● Grabando con el micro',playing:'▶ Reproduciendo',stopped:'Micro apagado · Captura'}
-  clock.textContent=label[p.phase]+' · '+p.seconds.toFixed(1).replace('.',',')+' s'
+  bind(clock,()=>{
+   const label={recording:t('● Grabando con el micro','● Recording with mic'),playing:t('▶ Reproduciendo','▶ Playing'),stopped:t('Micro apagado · Captura','Mic off · Recorded')}
+   return label[p.phase]+' · '+p.seconds.toFixed(1).replace('.',t(',','.'))+' s'
+  })
   clock.style.background=p.phase==='recording'?'#a82f42':'#215079'
   if(p.phase!=='stopped')tick=setTimeout(()=>{if(clock.isConnected)refresh()},100)
  }
  media.onProgress(refresh)
  refresh()
  const more=document.createElement('details'),title=document.createElement('summary')
- title.textContent='Audio, red y datos simulados';title.style.cursor='pointer'
+ bind(title,()=>t('Audio, red y datos simulados','Audio, network and simulated data'));title.style.cursor='pointer'
  const status=document.createElement('pre');status.dataset.services=''
  status.style.cssText='white-space:pre-wrap;max-width:320px;overflow-wrap:anywhere'
  more.append(title,status);box.append(more)
  const note=document.createElement('p')
  note.style.cssText='max-width:300px;line-height:1.4'
- note.textContent='Wi-Fi, nube, voz de entrada y clima se simulan aquí. No introduzcas contraseñas reales. La grabación usa los sonidos del programa salvo que actives el micrófono.'
+ bind(note,()=>t('Wi-Fi, nube, voz de entrada y clima se simulan aquí. No introduzcas contraseñas reales. La grabación usa los sonidos del programa salvo que actives el micrófono.',
+  'Wi-Fi, cloud, speech input and weather are simulated here. Do not enter real passwords. Recording captures program sounds unless you enable the microphone.'))
  more.append(note)
  const mic=document.createElement('button')
- mic.textContent='Activar micro una vez (máx. 30 s)'
+ bind(mic,()=>message('Activar micro una vez (máx. 30 s)'))
  mic.style.cssText='background:#215079;border-radius:6px;padding:8px;color:white;height:auto;cursor:pointer'
- media.onMicChange((label,disabled)=>{mic.disabled=disabled;mic.textContent=label})
+ media.onMicChange((label,disabled)=>{mic.disabled=disabled;bind(mic,()=>message(label))})
  mic.onclick=async e=>{
   if(!e.isTrusted)return
   try{await media.arm()}catch{/* The button shows the current permission state. */}
  }
  more.append(mic)
  const cancel=document.createElement('button')
- cancel.textContent='Apagar micro'
+ bind(cancel,()=>t('Apagar micro','Turn off mic'))
  cancel.style.cssText='height:auto;padding:6px;color:white;cursor:pointer'
  cancel.onclick=()=>{media.disarm();media.stopCapture()}
  more.append(cancel)
- function input(k,label,defaultValue,type='number'){
+ function input(k,es,en,defaultValue,type='number'){
   const l=document.createElement('label'),el=document.createElement('input')
   l.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0'
   el.type=type;el.style.width='116px';el.dataset.service=k
   if(type==='checkbox')el.checked=s[k]??defaultValue
   else el.value=s[k]??defaultValue
   el.oninput=()=>{s[k]=type==='checkbox'?el.checked:type==='number'?Number(el.value):el.value}
-  l.append(label,el);more.append(l)
+  l.append(uiLabel(()=>t(es,en)),el);more.append(l)
  }
- input('wifiAvailable','Wi-Fi disponible',true,'checkbox')
- input('transcript','Frase que oye el robot','','text')
- input('translationSource','Frase para traducir','','text')
- input('translationLang','Idioma de destino','es','text')
- input('translationText','Traducción de ejemplo','','text')
- input('city','Ubicación','local','text')
- input('high','Máxima °C',22);input('low','Mínima °C',10);input('temp','Temperatura °C',18)
- input('humidity','Humedad %',50);input('weather','Tiempo','soleado','text')
- input('aqi','Calidad del aire',45);input('pm25','PM2.5',10);input('pm10','PM10',15)
- input('co','CO',0);input('so2','SO₂',0);input('no2','NO₂',0)
- input('sunrise','Amanecer','07:00','time');input('sunset','Puesta de sol','18:00','time')
+ input('wifiAvailable','Wi-Fi disponible','Wi-Fi available',true,'checkbox')
+ input('transcript','Frase que oye el robot','What the robot hears','','text')
+ input('translationSource','Frase para traducir','Phrase to translate','','text')
+ input('translationLang','Idioma de destino','Target language','es','text')
+ input('translationText','Traducción de ejemplo','Sample translation','','text')
+ input('city','Ubicación','Location','local','text')
+ input('high','Máxima °C','High °C',22);input('low','Mínima °C','Low °C',10);input('temp','Temperatura °C','Temperature °C',18)
+ input('humidity','Humedad %','Humidity %',50);input('weather','Tiempo','Weather','soleado','text')
+ input('aqi','Calidad del aire','Air quality',45);input('pm25','PM2.5','PM2.5',10);input('pm10','PM10','PM10',15)
+ input('co','CO','CO',0);input('so2','SO₂','SO₂',0);input('no2','NO₂','NO₂',0)
+ input('sunrise','Amanecer','Sunrise','07:00','time');input('sunset','Puesta de sol','Sunset','18:00','time')
 }
 function serviceStatus(root,io){
  const out=root.querySelector('[data-services]')
  if(!out?.isConnected)return
- out.textContent=io?['Volumen '+io.volume+' % · Velocidad '+io.speed+' %','Wi-Fi virtual '+(io.connected?'conectado':'desconectado')+' · LAN '+io.channel,
- io.lastMessage?'Último mensaje · '+io.lastMessage.name+' '+io.lastMessage.value:'',
- io.speech?'Entrada · '+io.speech:'',io.utterance?(io.utterance.spoken?'Voz · ':'Voz local no disponible · Texto · ')+io.utterance.text:'',
- io.recording?(io.recording.live?'':'Grabando sonidos del programa'):io.clip?(io.clip.live?'Grabación del micro disponible':'Grabación simulada disponible'):''].filter(Boolean).join('\n'):'Ejecuta un bloque para ver las lecturas.'
+ const {t}=robotUI
+ out.textContent=io?[
+  t('Volumen ','Volume ')+io.volume+t(' % · Velocidad ',' % · Speed ')+io.speed+' %',
+  t('Wi-Fi virtual ','Virtual Wi-Fi ')+(io.connected?t('conectado','connected'):t('desconectado','disconnected'))+' · LAN '+io.channel,
+  io.lastMessage?t('Último mensaje · ','Last message · ')+io.lastMessage.name+' '+io.lastMessage.value:'',
+  io.speech?t('Entrada · ','Input · ')+io.speech:'',
+  io.utterance?(io.utterance.spoken?t('Voz · ','Voice · '):t('Voz local no disponible · Texto · ','Local voice unavailable · Text · '))+io.utterance.text:'',
+  io.recording?(io.recording.live?'':t('Grabando sonidos del programa','Recording program sounds')):
+   io.clip?(io.clip.live?t('Grabación del micro disponible','Mic recording available'):t('Grabación simulada disponible','Simulated recording available')):''
+ ].filter(Boolean).join('\n'):t('Ejecuta un bloque para ver las lecturas.','Run a block to see the readings.')
 }
 
 function serviceVisual(own,values,reporter){

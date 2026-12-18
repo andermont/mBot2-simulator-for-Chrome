@@ -1,6 +1,11 @@
 # mBot2 Simulator changelog
 
-[Download the current beta](https://github.com/andermont/mBot2-simulator-for-Chrome/raw/refs/heads/main/mBot2-Simulator.zip). Earlier versions used the name AulaBot.
+[Download the latest version](https://github.com/andermont/mBot2-simulator-for-Chrome/raw/refs/heads/main/mBot2-Simulator.zip). Earlier versions used the name AulaBot.
+
+## 0.11.1 · 2026-12-18
+
+- The robot panel, sensor controls, recording status and warnings follow the English or Spanish mBlock editor. Changing language keeps the current inputs and project.
+- English and Spanish installation steps appear side by side below the download link.
 
 ## 0.11.0 beta · 2026-12-18
 

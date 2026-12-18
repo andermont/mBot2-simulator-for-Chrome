@@ -598,7 +598,9 @@ const host=document.createElement('div')
 host.style.cssText='all:initial;position:fixed;z-index:2147483647;display:block;container-type:inline-size;transition:width .23s,height .23s,left .23s,top .23s'
 document.documentElement.append(host)
 const root=host.attachShadow({mode:'closed'})
-root.innerHTML="<style>\n:host{all:initial}\nbutton{display:block;position:relative;width:100%;height:100%;border:0;padding:0;background:transparent;outline-offset:3px;cursor:grab;touch-action:none;user-select:none;filter:drop-shadow(0 6px 6px #06234742) drop-shadow(0 1px 1px #0003)}\nbutton:active{cursor:grabbing}\nbutton:focus-visible{outline:2px solid #1979dc;border-radius:22%}\nfigure{margin:0;position:absolute;inset:0;pointer-events:none;transform-origin:50% 50%;transition:transform 34ms linear;will-change:transform}\nimg{width:100%;position:absolute;left:0;top:7.407407%}\ncanvas{position:absolute;left:20.37037%;top:21.48148%;width:59.25926%;height:47.40741%;border-radius:5%}\nfigure>div{position:absolute;left:22.59259%;top:71.85185%;width:54.81481%;height:4.81481%;display:flex;gap:1.35135%}\ni{border-radius:1.85cqw;flex:1;background:#45566a}\nsmall{position:absolute;right:19%;bottom:14.5%;font:500 3cqw/1 system-ui;color:#08456c;font-variant-numeric:tabular-nums}\nbutton[aria-expanded=true] .mini,button[aria-expanded=false] img:not(.mini){display:none}\nimg.mini{top:0}\nbutton[aria-expanded=false] :is(canvas,div,small,span,aside){display:none}\nbutton[aria-expanded=false] figure{transform:none!important}\nbutton[aria-expanded=false][data-error] figure::after{content:'';position:absolute;inset:21.851852% 20.37037% 24.444444%;outline:2px solid #ff892e;border-radius:5%}\nbutton[data-error] canvas{outline:2px solid #ff795f}\n@media(prefers-reduced-motion:reduce){figure{transition:none!important;transform:none!important}}\n</style>\n<button aria-expanded=\"true\" aria-label=\"Plegar robot\"><figure><img alt=\"\" draggable=\"false\"><img class=\"mini\" alt=\"\" draggable=\"false\"><canvas width=\"640\" height=\"512\"></canvas><div><i></i><i></i><i></i><i></i><i></i></div><small></small></figure></button>\r\n"
+const {t,bind,label:uiLabel,eventName}=robotUI
+robotUI.sync(document,host,root)
+root.innerHTML="<style>\n:host{all:initial}\nbutton{display:block;position:relative;width:100%;height:100%;border:0;padding:0;background:transparent;outline-offset:3px;cursor:grab;touch-action:none;user-select:none;filter:drop-shadow(0 6px 6px #06234742) drop-shadow(0 1px 1px #0003)}\nbutton:active{cursor:grabbing}\nbutton:focus-visible{outline:2px solid #1979dc;border-radius:22%}\nfigure{margin:0;position:absolute;inset:0;pointer-events:none;transform-origin:50% 50%;transition:transform 34ms linear;will-change:transform}\nimg{width:100%;position:absolute;left:0;top:7.407407%}\ncanvas{position:absolute;left:20.37037%;top:21.48148%;width:59.25926%;height:47.40741%;border-radius:5%}\nfigure>div{position:absolute;left:22.59259%;top:71.85185%;width:54.81481%;height:4.81481%;display:flex;gap:1.35135%}\ni{border-radius:1.85cqw;flex:1;background:#45566a}\nsmall{position:absolute;right:19%;bottom:14.5%;font:500 3cqw/1 system-ui;color:#08456c;font-variant-numeric:tabular-nums}\nbutton[aria-expanded=true] .mini,button[aria-expanded=false] img:not(.mini){display:none}\nimg.mini{top:0}\nbutton[aria-expanded=false] :is(canvas,div,small,span,aside){display:none}\nbutton[aria-expanded=false] figure{transform:none!important}\nbutton[aria-expanded=false][data-error] figure::after{content:'';position:absolute;inset:21.851852% 20.37037% 24.444444%;outline:2px solid #ff892e;border-radius:5%}\nbutton[data-error] canvas{outline:2px solid #ff795f}\n@media(prefers-reduced-motion:reduce){figure{transition:none!important;transform:none!important}}\n</style>\n<button aria-expanded=\"true\"><figure><img alt=\"\" draggable=\"false\"><img class=\"mini\" alt=\"\" draggable=\"false\"><canvas width=\"640\" height=\"512\"></canvas><div><i></i><i></i><i></i><i></i><i></i></div><small></small></figure></button>\r\n"
 const $=s=>root.querySelector(s),button=$('button'),ctx=$('canvas').getContext('2d')
 $('img').src=chrome.runtime.getURL('robot.svg')
 $('.mini').src=chrome.runtime.getURL('icon128.png')
@@ -615,7 +617,7 @@ function place(){
  Object.assign(host.style,{width:side+'px',height:side+'px',left:x-side/2+'px',top:y-side/2+'px'})
  if(folded)button.removeAttribute('title');else button.title=button.dataset.error||''
  button.setAttribute('aria-expanded',String(!folded))
- button.setAttribute('aria-label',folded?'Abrir robot':'Plegar robot')
+ button.setAttribute('aria-label',folded?t('Abrir robot','Expand robot'):t('Plegar robot','Collapse robot'))
 }
 place();window.addEventListener('resize',place)
 button.onpointerdown=e=>{
@@ -666,7 +668,19 @@ button.append(warning)
 const monitor=document.createElement('aside')
 monitor.style.cssText='position:absolute;left:15%;bottom:8%;color:white;white-space:pre-wrap;max-width:70%;max-height:30%;overflow:auto;background:#12243af0;border-radius:6px;pointer-events:none;font:13px/1.5 system-ui'
 button.append(monitor)
-function warn(message){
+let lastWarning=''
+function syncLanguage(){
+ if(!robotUI.sync(document,host,root))return
+ if(!warning.hidden)warn(lastWarning)
+ place()
+ if($('dialog')){
+  if(media)serviceStatus(root,screen.io)
+  if(screen.hw)schoolInfo(root,screen)
+ }
+}
+function warn(raw){
+ lastWarning=raw
+ const message=robotUI.message(raw)
  button.dataset.error=message
  if(!folded)button.title=message
  warning.textContent=message
@@ -748,55 +762,64 @@ async function run(n,lookup=program,report=()=>{},single=false){
  catch(err){if(token===id){media?.stopCapture();media?.stopSound();silence();warn(err.message);report(err.message);console.warn(err.message)}}
 }
 button.oncontextmenu=e=>{
+ syncLanguage()
  e.preventDefault()
  if($('dialog')){$('dialog').remove();return}
  const graph=capture()
  const box=document.createElement('dialog')
  const status=document.createElement('p')
- status.textContent=(graph?'Blockly disponible':'Lectura del editor')+' · '+(connected?'Mensajes API':'Mensajes por bloques')+' · Último: '+source
+ const report=render=>bind(status,render)
+ report(()=>(graph?t('Blockly disponible','Blockly available'):t('Lectura del editor','Reading the editor'))+' · '+(connected?t('Mensajes API','API messages'):t('Mensajes por bloques','Block messages'))+t(' · Último: ',' · Last: ')+source)
  box.append(status)
 
  const picker=document.createElement('input'),actions=document.createElement('div')
- picker.type='file';picker.accept='.mblock'
+ picker.type='file';picker.accept='.mblock';picker.hidden=true
+ const open=bind(document.createElement('button'),()=>t('Abrir archivo .mblock','Open .mblock file'))
+ open.style.cssText='width:auto;height:auto;color:white;background:#235475;padding:6px;cursor:pointer'
+ open.onclick=()=>picker.click()
  picker.onchange=async()=>{
    actions.replaceChildren()
    try{
      const robots=await loadProject(picker.files[0]);imported=robots[0]?.graph;stop();screen={labels:new Map()}
      if(media)serviceStatus(root,screen.io)
-     status.textContent='Simulación local del archivo seleccionado'
+     report(()=>t('Simulación local · ','Local simulation · ')+picker.files[0].name)
      for(const {graph,name,choices} of robots)for(const event of graph.events()){
        const action=document.createElement('button')
        const keys=[...choices].filter(([,v])=>v===event).map(([k])=>k)
-       action.textContent=[name,...keys,event].join(' · ')
+       bind(action,()=>[name,...keys,eventName(event)].join(' · '))
        action.style.cssText='width:auto;height:auto;color:white;background:#235475;padding:6px;margin:4px;cursor:pointer'
-       action.onclick=()=>{imported=graph;status.textContent='Ejecutando '+event;run(event,n=>graph.program(n),msg=>status.textContent=msg)}
+       action.onclick=()=>{imported=graph;report(()=>t('Ejecutando ','Running ')+eventName(event));run(event,n=>graph.program(n),msg=>report(()=>robotUI.message(msg)))}
        actions.append(action)
      }
      const unsupported=robots.flatMap(({graph})=>graph.unsupportedEvents())
      if(unsupported.length){
        const note=document.createElement('p')
-       note.textContent='Eventos sin simular: '+unsupported.join(', ')
+       bind(note,()=>t('Eventos sin simular: ','Unsupported events: ')+unsupported.join(', '))
        actions.append(note)
      }
      const missing=robots.flatMap(({choices,graph})=>[...choices].filter(([,n])=>!graph.events().includes(n)).map(([k,n])=>k+' → '+n))
-     if(missing.length)status.textContent='Falta receptor en el robot para '+missing.join(', ')
-     else if(!actions.children.length)status.textContent='No hay eventos compatibles'
-   }catch(err){status.textContent=err.message}
+     if(missing.length)report(()=>t('Falta receptor en el robot para ','Missing receiver on the robot for ')+missing.join(', '))
+     else if(!actions.children.length)report(()=>t('No hay eventos compatibles','No supported events'))
+   }catch(err){report(()=>robotUI.message(err.message))}
  }
- box.append('Probar archivo .mblock',picker,actions)
+ box.append(open,picker,actions)
  const back=document.createElement('button')
- back.textContent='Volver al editor';back.style.cssText='width:auto;height:auto;color:#aad5ff;cursor:pointer;padding:6px'
+ bind(back,()=>t('Volver al editor','Back to editor'));back.style.cssText='width:auto;height:auto;color:#aad5ff;cursor:pointer;padding:6px'
  back.onclick=()=>{imported=null;stop();screen={labels:new Map()};box.remove()}
  box.append(back)
- box.style.cssText='max-height:85vh;overflow:auto;position:fixed;inset:12px auto auto 12px;margin:0;padding:16px;border:1px solid #37526c;border-radius:16px;color:white;background:#12243a;font:14px system-ui;box-shadow:0 6px 24px #0003'
- for(const [name,title,min,max] of [['distancia','Distancia (301 = fuera de alcance)',0,301],['luz','Luz (%)',0,100],['sonido','Sonido (%)',0,100],['linea','Desviación de línea',-100,100],['A','Botón A'],['B','Botón B']]){
+ box.style.cssText='max-height:85vh;max-width:calc(100vw - 24px);box-sizing:border-box;overflow:auto;overflow-wrap:anywhere;position:fixed;inset:12px auto auto 12px;margin:0;padding:16px;border:1px solid #37526c;border-radius:16px;color:white;background:#12243a;font:14px system-ui;box-shadow:0 6px 24px #0003'
+ for(const [name,es,en,min,max] of [
+  ['distancia','Distancia (301 = fuera de alcance)','Distance (301 = out of range)',0,301],
+  ['luz','Luz (%)','Light (%)',0,100],['sonido','Sonido (%)','Sound (%)',0,100],
+  ['linea','Desviación de línea','Line offset',-100,100],['A','Botón A','Button A'],['B','Botón B','Button B']
+ ]){
  const label=document.createElement('label'),input=document.createElement('input'),out=document.createElement('output')
  label.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:6px;margin:6px 0'
  input.type=min==null?'checkbox':'range'
  if(min!=null){input.min=min;input.max=max;input.value=sensors[name];out.textContent=input.value}
  else input.checked=sensors[name]
  input.dataset.sensor=name;input.oninput=()=>{const old=sensors[name];sensors[name]=min==null?input.checked:Number(input.value);changedSensor(name,old);if(min!=null)out.textContent=input.value}
- label.append(title,input,out);box.append(label)
+ label.append(uiLabel(()=>t(es,en)),input,out);box.append(label)
  }
  if(typeof schoolPanel==='function')schoolPanel(box,sensors,changedSensor)
  if(media){
@@ -804,7 +827,8 @@ button.oncontextmenu=e=>{
   if(typeof chrome.runtime.connect==='function'){
    const label=document.createElement('label'),share=document.createElement('input')
    share.type='checkbox';share.checked=!!relay
-   label.append(share,' Compartir mensajes LAN y nube con otras pestañas de mBlock activadas en este perfil')
+   label.append(share,uiLabel(()=>t(' Compartir mensajes LAN y nube con otras pestañas de mBlock activadas en este perfil',
+    ' Share LAN and cloud messages with other mBlock tabs that have sharing enabled in this profile')))
    label.style.cssText='display:block;max-width:310px;margin:10px 0'
    box.append(label)
    share.onchange=e=>{
@@ -824,7 +848,7 @@ button.oncontextmenu=e=>{
   }
  }
  const close=document.createElement('button')
- close.textContent='Cerrar';close.style.cssText='color:white;width:auto;height:auto;padding:6px;cursor:pointer';close.onclick=()=>box.remove()
+ bind(close,()=>t('Cerrar','Close'));close.style.cssText='color:white;width:auto;height:auto;padding:6px;cursor:pointer';close.onclick=()=>box.remove()
  box.append(close);root.append(box);box.onclose=()=>box.remove();box.show();if(media)serviceStatus(root,screen.io);if(screen.hw)schoolInfo(root,screen)
 }
 
@@ -932,5 +956,5 @@ if(typeof MutationObserver!=='undefined'){
   }
  }).observe(document.documentElement,{subtree:true,childList:true})
 }
-capture();setInterval(()=>{if(!host.isConnected)document.documentElement.append(host)},1200)
+capture();setInterval(()=>{syncLanguage();if(!host.isConnected)document.documentElement.append(host)},1200)
 })()

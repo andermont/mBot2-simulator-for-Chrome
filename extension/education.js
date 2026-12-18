@@ -244,14 +244,15 @@ function schoolInfo(root,state){
   mon.textContent=summary.join('\n')
  }
  if(!out||!h||!out.isConnected)return
+ const {t,option}=robotUI
  out.textContent=[
   'EM1 / EM2   '+h.rpm.map(Math.round).join(' / ')+' rpm   '+h.angle.map(Math.round).join(' / ')+'°',
   'M1 / M2   '+h.motors.join(' / ')+' %',
-  'Servos   '+h.servo.map(n=>n==null?'libre':n+'°').join('   '),
-  'Pines   '+h.pins.map((n,i)=>h.pwm[i]?h.pwm[i].duty+'% '+h.pwm[i].hz+' Hz':n).join('   '),
-  'Ultrasonidos   '+(h.emotion||'')+' '+h.ultrasonic.join(' '),
-  'RGB   '+(h.fill||'apagado')+' · '+(h.mode||'')+(h.reference?' · calibrado':''),
-  'Freno   '+h.lock.map(v=>v?'sí':'no').join(' / ')+'   '+(h.para||'')+' '+(h.makex||'')
+  'Servos   '+h.servo.map(n=>n==null?t('libre','free'):n+'°').join('   '),
+  t('Pines   ','Pins   ')+h.pins.map((n,i)=>h.pwm[i]?h.pwm[i].duty+'% '+h.pwm[i].hz+' Hz':n).join('   '),
+  t('Ultrasonidos   ','Ultrasonic   ')+option(h.emotion||'')+' '+h.ultrasonic.join(' '),
+  'RGB   '+(option(h.fill)||t('apagado','off'))+' · '+(h.mode||'')+(h.reference?t(' · calibrado',' · calibrated'):''),
+  t('Freno   ','Brake   ')+h.lock.map(v=>v?t('sí','yes'):'no').join(' / ')+'   '+(h.para||'')+' '+option(h.makex||'')
  ].join('\n')
  h.strips.forEach((row,i)=>{
   const line=document.createElement('div')
@@ -266,16 +267,17 @@ function schoolInfo(root,state){
  })
 }
 function schoolPanel(box,s,change){
+ const {t,bind,label,option}=robotUI
  const more=document.createElement('details'),title=document.createElement('summary')
- title.textContent='Sensores virtuales y puertos'
+ bind(title,()=>t('Sensores virtuales y puertos','Virtual sensors and ports'))
  title.style.cursor='pointer';more.append(title);box.append(more)
  const ports=document.createElement('pre');ports.dataset.ports=''
  ports.style.cssText='font:12px/1.65 monospace;white-space:pre-wrap';more.append(ports)
- function input(k,label,values,min=-360,max=360){
+ function input(k,render,values,min=-360,max=360){
   const l=document.createElement('label'),el=document.createElement(values?'select':'input')
   l.style.cssText='display:flex;justify-content:space-between;gap:8px;margin:6px 0'
   if(values){
-   for(const v of values)el.add(new Option(v||'—',v))
+   for(const v of values)el.add(bind(new Option('',v),()=>option(v)||'—'))
    el.value=s[k]||''
   }else{
    el.type='number';el.min=min;el.max=max;el.step='any';el.value=s[k]??0;el.style.width='82px'
@@ -287,20 +289,20 @@ function schoolPanel(box,s,change){
    s[k]=values?el.value:Number(el.value)
    change(k,old)
   }
-  l.append(label,el);more.append(l)
+  l.append(label(render),el);more.append(l)
  }
- input('direction','Mando',['','middle','up','down','left','right'])
- input('attitude','Postura',['','tiltforward','tiltbackward','tiltleft','tiltright','faceup','facedown'])
- input('action','Acción',['','waveup','wavedown','waveleft','waveright','shake','freefall'])
- input('makex','MakeX',['','auto','manual'])
- input('battery','Batería (%)',null,0,100)
- input('mask','L2 L1 R1 R2 · máscara de línea',null,0,15)
- for(const k of ['red','green','blue','gray','light'])input(k,'RGB · '+k,null,0,255)
- for(const [k,text] of [['shaked_value','Sacudida'],['wave_angle','Ángulo de giro'],['wave_speed','Velocidad de giro']])input(k,text)
- for(const k of ['up','down','left','right'])input('tilt_'+k,'Inclinación · '+k)
+ input('direction',()=>t('Mando','Joystick'),['','middle','up','down','left','right'])
+ input('attitude',()=>t('Postura','Orientation'),['','tiltforward','tiltbackward','tiltleft','tiltright','faceup','facedown'])
+ input('action',()=>t('Acción','Action'),['','waveup','wavedown','waveleft','waveright','shake','freefall'])
+ input('makex',()=>t('MakeX','MakeX'),['','auto','manual'])
+ input('battery',()=>t('Batería (%)','Battery (%)'),null,0,100)
+ input('mask',()=>t('L2 L1 R1 R2 · máscara de línea','L2 L1 R1 R2 · line mask'),null,0,15)
+ for(const k of ['red','green','blue','gray','light'])input(k,()=>'RGB · '+option(k),null,0,255)
+ for(const [k,es,en] of [['shaked_value','Sacudida','Shake intensity'],['wave_angle','Ángulo de giro','Turn angle'],['wave_speed','Velocidad de giro','Turn speed']])input(k,()=>t(es,en))
+ for(const k of ['up','down','left','right'])input('tilt_'+k,()=>t('Inclinación · ','Tilt · ')+option(k))
  for(const a of ['x','y','z']){
-  input('axis_acceleration_'+a,'Aceleración · '+a,null,-16000,16000)
-  input('axis_angle_speed_'+a,'Velocidad angular · '+a,null,-2000,2000)
-  input('axis_rotation_angle_'+a,'Rotación · '+a,null,-36000,36000)
+  input('axis_acceleration_'+a,()=>t('Aceleración · ','Acceleration · ')+a,null,-16000,16000)
+  input('axis_angle_speed_'+a,()=>t('Velocidad angular · ','Angular velocity · ')+a,null,-2000,2000)
+  input('axis_rotation_angle_'+a,()=>t('Rotación · ','Rotation · ')+a,null,-36000,36000)
  }
 }

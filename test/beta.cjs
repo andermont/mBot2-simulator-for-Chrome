@@ -45,7 +45,7 @@ const run=async(rows,screen={labels:new Map()})=>{
  assert.deepEqual(file.frames[0].led,[null,rgb,null,null,null])
  assert.deepEqual(file.times,dom.times)
  }
- const position=Function('folded','x','y','innerWidth','innerHeight','const host={style:{}},button={setAttribute(){},removeAttribute(){},dataset:{}},docked=false,clamp=(n,a,b)=>Math.max(a,Math.min(n,b));'+code.slice(code.indexOf('function place()'),code.indexOf('place();window'))+';place();return [x,y,parseFloat(host.style.width)]')
+ const position=Function('folded','x','y','innerWidth','innerHeight','const host={style:{}},button={setAttribute(){},removeAttribute(){},dataset:{}},docked=false,t=es=>es,clamp=(n,a,b)=>Math.max(a,Math.min(n,b));'+code.slice(code.indexOf('function place()'),code.indexOf('place();window'))+';place();return [x,y,parseFloat(host.style.width)]')
  for(const folded of [true,false])for(const w of [360,1280])for(const right of [true,false])for(const bottom of [true,false]){
  const [x,y,s]=position(folded,right?9999:-1,bottom?9999:-1,w,700)
  assert(Math.abs((right?w-x:x)-s*134/270)<1e-6)

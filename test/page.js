@@ -464,6 +464,44 @@
      b.click();await delay(280)
    }finally{delete b.setPointerCapture}
  })
+ await ui('Live language switch with open panel, inputs and warning',async()=>{
+   const menu=document.createElement('div')
+   menu.dataset.menuId='leftMenu-FILE'
+   menu.textContent='Archivo'
+   document.body.append(menu)
+   const lang=document.documentElement.lang
+   document.documentElement.lang='zh'
+   async function switchTo(text,expected){
+    menu.textContent=text
+    for(let i=0;i<35&&api.host.lang!==expected;i++)await delay(80)
+    check(api.host.lang===expected,'Wrong panel language '+api.host.lang)
+   }
+   try{
+    api.button.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}))
+    const box=node('dialog'),dir=node('[data-sensor="direction"]'),input=node('[data-service="transcript"]')
+    check(box.textContent.includes('Sensores virtuales y puertos'),'Missing Spanish panel')
+    node('details').open=true
+    dir.value='left';dir.dispatchEvent(new Event('change'))
+    input.value='Botón A';input.dispatchEvent(new Event('input'))
+    await api.run('test',()=>{throw Error('Bloque no admitido: Prueba')})
+    await switchTo('File','en')
+    check(node('dialog')===box&&node('details').open,'Dialog reset')
+    for(const text of ['Virtual sensors and ports','Button A','Audio, network and simulated data','Enable mic once','Turn off mic','Open .mblock file','Close']){
+     check(box.textContent.includes(text),'Missing '+text)
+    }
+    check(api.warning.textContent==='Unsupported block: Prueba'&&api.button.title===api.warning.textContent,'English warning')
+    check(dir.selectedOptions[0].textContent==='Left'&&dir.value==='left','Option value changed')
+    check(input.value==='Botón A'&&api.sensors.transcript==='Botón A','Project data translated')
+    check(api.button.getAttribute('aria-label')==='Collapse robot','English accessibility')
+    await switchTo('Archivo','es')
+    check(dir.selectedOptions[0].textContent==='Izquierda'&&dir.value==='left','Spanish option')
+    check(api.warning.textContent==='Bloque no admitido: Prueba','Spanish warning')
+    check(box.textContent.includes('Apagar micro')&&input.value==='Botón A','Spanish panel')
+   }finally{
+    api.stop();node('dialog')?.remove();menu.remove();document.documentElement.lang=lang
+    api.sensors.direction='';delete api.sensors.transcript
+   }
+ })
  await ui('Unrecognized event and cancellation',async()=>{
    const header=$('svg text'),saved=header.textContent
    header.textContent='cuando ocurra algo';clickHat()
