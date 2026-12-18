@@ -29,6 +29,7 @@ async function run(rev){
  '| Group | Types | 0.9.4 | '+version+' | Change |','|---|---:|---:|---:|---:|',...rows.map(r=>'| '+r.join(' | ')+' |'),'',
  'The education subtotal excludes Audio, AI, LAN and IoT. My Blocks depends on the project. See the [per-block results](COVERAGE.md).','',
  '## What was checked','',
+ 'The MakeX test now checks the competition stage as a condition. Under this test 0.9.4 passes 170 examples. The earlier total of 171 used a command instead.', '',
  'The 37 additional service cases use parameter layouts from real mBlock exports. The last 11 came from a signed-in Chrome session in Upload mode. The test suite inlines menu shadow values. It checks simulated speech, translation, cloud messages, weather, air quality and solar time.','',
  '## Limits','',
  '- Sensor readings are manual. Motor geometry, sound, LED animations and ultrasonic expressions are approximate. Digital pins use 0 or 5 V and PWM uses an average.',

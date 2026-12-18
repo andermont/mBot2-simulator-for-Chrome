@@ -6,11 +6,11 @@
 
 Test your mBot2 programs in [mBlock](https://ide.mblock.cc/) without a physical robot. The simulator runs inside Chrome’s block editor. Watch the LEDs, display and movement as you change your program.
 
-**[Download mBot2 Simulator · beta 0.10.1](https://github.com/andermont/mBot2-simulator-for-Chrome/raw/refs/heads/main/mBot2-Simulator.zip)**
+**[Download mBot2 Simulator · beta 0.11.0](https://github.com/andermont/mBot2-simulator-for-Chrome/raw/refs/heads/main/mBot2-Simulator.zip)**
 
 Use the mBlock editor in **English or Spanish**. For AI, cloud and weather blocks, sign in and switch to **Upload** mode (**Cargar** in Spanish). The simulator panel is in Spanish.
 
-This beta adds offline Spanish and English voices, fixes label sizes and shows elapsed time during microphone recording and playback. See the [changelog](CHANGELOG.md) for all changes.
+This beta fixes how the editor reads loops, lists, messages, servo angles, LED strips and Quad RGB sensors. If two Spanish list blocks look identical after import, right-click the robot and open your `.mblock` file there. See the [changelog](CHANGELOG.md) for all changes.
 
 ## Install in Chrome
 
@@ -22,11 +22,11 @@ This beta adds offline Spanish and English voices, fixes label sizes and shows e
 
 ## Update
 
-**If the extension is already installed**, extract the ZIP into the same folder and replace the old files. Click **Reload** on the extension card in `chrome://extensions`. Save your work and reload mBlock. The robot should display **0.10.1**.
+**If the extension is already installed**, extract the ZIP into the same folder and replace the old files. Click **Reload** on the extension card in `chrome://extensions`. Save your work and reload mBlock. The robot should display **0.11.0**.
 
 ## Instalación en español
 
-1. [Descarga la beta 0.10.1](https://github.com/andermont/mBot2-simulator-for-Chrome/raw/refs/heads/main/mBot2-Simulator.zip) y descomprime el ZIP en una carpeta que quieras conservar.
+1. [Descarga la beta 0.11.0](https://github.com/andermont/mBot2-simulator-for-Chrome/raw/refs/heads/main/mBot2-Simulator.zip) y descomprime el ZIP en una carpeta que quieras conservar.
 2. Abre `chrome://extensions`, activa **Modo de desarrollador** y pulsa **Cargar descomprimida**.
 3. Selecciona la carpeta que contiene `manifest.json`.
 4. Abre o recarga [mBlock](https://ide.mblock.cc/) en español o inglés y selecciona **Dispositivos → mBot2** en la vista **Bloques**.
@@ -66,7 +66,7 @@ Recording captures programmed sounds by default. **Activar micro una vez** reque
 
 To test the source directly, disable any other copy, load the [extension](extension/) folder unpacked and reload mBlock.
 
-Run `node test/all.cjs` from the repository root. See the [comparison with beta 0.9.4](test/COMPARISON.md) and [test guide](test/README.md). Direct editor compatibility needs separate testing.
+Run `node test/all.cjs` from the repository root. See the [comparison with beta 0.9.4](test/COMPARISON.md) and [test guide](test/README.md). Run `node test/stress.cjs` to repeat the [100,000-program test](test/STRESS.md). The [Chrome checks](test/README.md#classroom-integration-in-the-live-editor) use a separate test build.
 
 ## Experimental integration introduced in 0.7.0
 

@@ -1,16 +1,16 @@
 # mBot2 Simulator · Comparison with beta 0.9.4
 
-The same interpreter tests run against beta 0.9.4 (90cdc0e) and version 0.10.1. Each passing case checks one example. Four Wi-Fi blocks appear in both AI and IoT and count once in the total.
+The same interpreter tests run against beta 0.9.4 (90cdc0e) and version 0.11.0. Each passing case checks one example. Four Wi-Fi blocks appear in both AI and IoT and count once in the total.
 
-| Group | Types | 0.9.4 | 0.10.1 | Change |
+| Group | Types | 0.9.4 | 0.11.0 | Change |
 |---|---:|---:|---:|---:|
-| Education | 168 | 168 | 168 | 0 |
-| Total | 208 | 171 | 208 | 37 |
+| Education | 168 | 167 | 168 | 1 |
+| Total | 208 | 170 | 208 | 38 |
 | Audio | 17 | 3 | 17 | 14 |
 | LED | 11 | 11 | 11 | 0 |
 | Display | 13 | 13 | 13 | 0 |
 | Motion sensing | 12 | 12 | 12 | 0 |
-| Sensing | 13 | 13 | 13 | 0 |
+| Sensing | 13 | 12 | 13 | 1 |
 | LAN | 5 | 0 | 5 | 5 |
 | AI | 8 | 0 | 8 | 8 |
 | IoT | 14 | 0 | 14 | 14 |
@@ -27,6 +27,8 @@ The same interpreter tests run against beta 0.9.4 (90cdc0e) and version 0.10.1. 
 The education subtotal excludes Audio, AI, LAN and IoT. My Blocks depends on the project. See the [per-block results](COVERAGE.md).
 
 ## What was checked
+
+The MakeX test now checks the competition stage as a condition. Under this test 0.9.4 passes 170 examples. The earlier total of 171 used a command instead.
 
 The 37 additional service cases use parameter layouts from real mBlock exports. The last 11 came from a signed-in Chrome session in Upload mode. The test suite inlines menu shadow values. It checks simulated speech, translation, cloud messages, weather, air quality and solar time.
 

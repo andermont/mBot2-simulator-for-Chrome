@@ -1,6 +1,6 @@
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path')
 const root=path.join(__dirname,'..','extension')
-const files=['voice-host.js','media.html','icons.html','index.html','catalog.json','cases.js','page.js','educationCases.js','examples.json','services.json','services.test.js']
+const files=['voice-host.js','media.html','icons.html','index.html','catalog.json','cases.js','palette.js','visual-cases.js','generated.js','visual-fixtures.js','combinations.js','page.js','educationCases.js','examples.json','services.json','services.test.js']
 const manifest=require('../extension/manifest.json')
 const scripts=manifest.content_scripts.flatMap(s=>s.js)
 const fixtures=process.argv.slice(2).map(p=>path.resolve(p)).filter(p=>p.endsWith('.mblock')&&fs.statSync(p).isFile())
@@ -26,7 +26,8 @@ const server=http.createServer((req,res)=>{
  }
  else if(files.includes(name)||scripts.includes(name)||name==='robot.svg'){
  body=fs.readFileSync(path.join(files.includes(name)?__dirname:root,name),'utf8')
- if(name==='simulator.js')body=body.replace('capture();setInterval','window.lab={root,host,button,interpret,read,paint,stop,run,sensors,expression,warning,words,device,media};capture();setInterval')
+ body=require('./trace.cjs')(name,body)
+ if(name==='simulator.js')body=body.replace('capture();setInterval','window.lab={labTrace,resetLab,root,host,button,interpret,read,paint,stop,run,sensors,expression,rememberListSocket,visualEvent,warning,words,device,media};capture();setInterval')
  if(name.endsWith('.html'))kind='text/html'
  if(name.endsWith('.json'))kind='application/json'
  if(name.endsWith('.svg'))kind='image/svg+xml'

@@ -45,6 +45,15 @@
    }catch(e){errors.push(name+' '+e.message)}
  }
  emit(passed+' of '+all+' sequences · '+fixtures.length+' files')
+ try{
+  emit(await checkCombinations({...api,compileGraph,schoolDevice},await json('examples.json'),visualFixture,document))
+ }catch(e){errors.push('Combinations '+e.message)}
+ try{
+  emit(await visualCases({...api,audioProbe:probe},cat,checkCases,visualFixture,document))
+ }catch(e){errors.push(e.message)}
+ try{
+  emit(await generatedCases({...api,compileGraph,audioProbe:probe},visualFixture,document,{examples:{...await json('examples.json'),...await json('services.json')},cat}))
+ }catch(e){errors.push(e.message)}
  const node=s=>api.root.querySelector(s)
  const ui=async(name,test)=>{try{await test();emit('✓ '+name)}catch(e){errors.push(name+' '+e.message)}}
  const delay=ms=>new Promise(r=>setTimeout(r,ms))
@@ -79,6 +88,25 @@
     clickHat();await delay(60)
     check(api.warning.hidden&&ink(),'Clicking the English event')
    }finally{for(const [el,w] of saved)el.textContent=w}
+ })
+ await ui('Spanish list inputs before and after nesting a variable',async()=>{
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  svg.style.visibility='hidden'
+  document.body.append(svg)
+  try{
+   for(const [type,action] of [['text','itemnumoflist'],['text number','itemoflist']]){
+    svg.innerHTML='<g data-shapes="reporter round" data-category="Data"><g data-shapes="argument round" data-argument-type="'+type+'"><text>1</text></g><text>elemento</text><text>de</text><text>puntos</text></g>'
+    await Promise.resolve()
+    const g=svg.firstElementChild
+    g.firstElementChild.outerHTML='<g data-shapes="reporter round" data-category="Data"><path fill="#FF8C1A"/><text>n</text></g>'
+    await Promise.resolve()
+    const value=api.expression(g)
+    check(value.action===action&&value.values[0].variable==='n','Wrong list socket '+type)
+    let warned=false
+    try{api.expression(g.cloneNode(true))}catch(e){warned=/ambigua/.test(e.message)}
+    check(warned,'A cold Spanish import must not guess the socket type')
+   }
+  }finally{svg.remove()}
  })
  await ui('English palette and field order',async()=>{
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')

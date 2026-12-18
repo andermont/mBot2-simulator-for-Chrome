@@ -1,0 +1,7 @@
+const {generatedCases,generateProgram}=require('./generated.js')
+const [count=4096,seed=20261218,first=0]=process.argv.slice(2).map(Number)
+const examples={...require('./examples.json'),...require('./services.json')},cat=require('./catalog.json')
+if(![count,seed,first].every(Number.isSafeInteger)||count<1||first<0)throw Error('Use count, seed, first index')
+if(count===1)console.log(JSON.stringify(generateProgram(seed,first,examples)))
+generatedCases(require('./node-api.cjs'),require('./visual-fixtures.js'),null,{seed,count,first,examples,cat})
+ .then(console.log).catch(e=>{console.error(e.message);process.exitCode=1})

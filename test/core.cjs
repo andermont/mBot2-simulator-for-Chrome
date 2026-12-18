@@ -16,6 +16,24 @@ async function run(program,limit=500){
  sensors.distancia=distancia
  assert.equal((await run([ifElse,display])).label.text,distancia<25?1:2)
  }
+ for(const asyncSend of [true,false]){
+  const send={...row('Panda|envia','Panda'),asyncSend}
+  const sendWith=error=>interpret([send,set(7),display],s=>{result=s},async()=>{},()=>true,()=>{throw error})
+  let result
+  for(const reason of ['Evento ausente','No se encuentra el evento panda en Dispositivos.']){
+   result=null
+   await sendWith(Error(reason))
+   assert.equal(result.label.text,7)
+  }
+  await assert.rejects(sendWith(Error('Broken receiver')),/Broken receiver/)
+ }
+ const originalRandom=Math.random
+ try{
+  for(const [a,b,r,expected] of [[5,1,0,1],[5,1,.9999,5],[-3,1,.5,-1],[2.5,-1.5,.25,-.5],[1.5,1.5,.8,1.5]]){
+   Math.random=()=>r
+   assert.equal((await run([set(expr('aleatorio',a,b)),display])).label.text,expected)
+  }
+ }finally{Math.random=originalRandom}
  const until={...row('repite hasta que',expr('>',variable,4)),body:[row('1|cambia|n|unidades',1)]}
  assert.equal((await run([set(0),until,set(expr('*',variable,3)),display])).label.text,15)
  assert.equal((await run([{...row('por siempre'),body:[row('1|cambia|n|unidades',1)]}],10)).vars.n,10)
@@ -24,5 +42,5 @@ async function run(program,limit=500){
  const stop=await run([row('60|avanza|a|rpm',60),row('1|espera|segundos',1),row('todos|para motor con encoder')])
  assert(Math.abs(stop.dy+6.5*Math.PI)<.01)
  await assert.rejects(run([row('desconocido')]),/no admitido/)
- console.log('Passed · distance, branching, loops, arithmetic, movement, stop and unknown blocks')
+ console.log('Passed · distance, branching, loops, broadcasts, random ranges, arithmetic, movement, stop and unknown blocks')
 })()

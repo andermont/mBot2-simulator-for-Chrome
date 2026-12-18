@@ -22,6 +22,7 @@ registerSchool('mbuild_quad_color_sensor.',
  'BLOCK_1618382823173 BLOCK_1620904215289 BLOCK_1626250042594 BLOCK_1663048571053 BLOCK_1663048571165',
  'BLOCK_1618397596925 BLOCK_1618364921511 BLOCK_1618397679204')
 function schoolBlock(opcode,reporter){
+ if(reporter&&opcode==='cyberpi.cyberpi_makex_mode')return 'makex_mode'
  const type=schoolTypes.get(opcode)
  return type?.reporter===reporter?type.id:null
 }
@@ -104,6 +105,7 @@ function schoolDevice(state,s,screen){
    case 'axis_rotation_angle':return reading(id+'_'+axis)-hw.zero[axis]
    case 'direction_key_press':return s.direction===k
    case 'direction_key_count':case 'button_count':return keyCount(k)-(hw.offset[k]??0)
+   case 'makex_mode':return (s.makex??hw.makex??'')===k
    case 'name':return 'mBot2 Simulator'
    case 'battery_macaddress_blename_and_so_on':{
     const info={battery:s.battery??100,mac:'02:00:00:00:00:01',mac_address:'02:00:00:00:00:01',ble_name:'mBot2 Simulator',blename:'mBot2 Simulator'}
@@ -290,6 +292,7 @@ function schoolPanel(box,s,change){
  input('direction','Mando',['','middle','up','down','left','right'])
  input('attitude','Postura',['','tiltforward','tiltbackward','tiltleft','tiltright','faceup','facedown'])
  input('action','Acción',['','waveup','wavedown','waveleft','waveright','shake','freefall'])
+ input('makex','MakeX',['','auto','manual'])
  input('battery','Batería (%)',null,0,100)
  input('mask','L2 L1 R1 R2 · máscara de línea',null,0,15)
  for(const k of ['red','green','blue','gray','light'])input(k,'RGB · '+k,null,0,255)

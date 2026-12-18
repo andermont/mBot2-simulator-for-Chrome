@@ -1,6 +1,6 @@
 (()=>{
 'use strict'
-const selector='g[data-shapes=stack],g[data-shapes^=c-block],g[data-shapes=hat]'
+const selector='g[data-shapes^=stack],g[data-shapes^=c-block],g[data-shapes=hat]'
 const ownText=g=>[...g.querySelectorAll('text')].filter(t=>t.closest('g[data-shapes]')===g).map(textOf)
 const captions=(g,own)=>typeof editorCaption==='function'?editorCaption(own,norm(g.getAttribute('data-category'))):own
 function words(g){
@@ -23,6 +23,16 @@ const device=()=>[...document.querySelectorAll('button')].some(b=>/En vivo|\bLiv
 const norm=x=>String(x).trim().toLowerCase().replace(/\s+/g,' ')
 const textOf=e=>e.textContent.trim().replace(/\s+/g,' ')
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v))
+// Both Spanish list reporters say "elemento de". Remember the original
+// socket before a variable replaces it. Never guess on ambiguous imports.
+const listSockets=new WeakMap()
+function rememberListSocket(g){
+ if(norm(g.getAttribute('data-category'))!=='data')return
+ const type=[...g.children].find(c=>c.matches('g[data-shapes]'))?.getAttribute('data-argument-type')
+ if(type!=='text'&&type!=='text number')return
+ const own=ownText(g)
+ if(own[0]==='elemento'&&own[1]==='de')listSockets.set(g,type==='text'?'itemnumoflist':'itemoflist')
+}
 function expression(g){
  if(g.getAttribute?.('data-argument-type')==='var')return {variable:textOf(g)}
  if(g.getAttribute?.('data-argument-type')==='colour')return g.querySelector('path[fill]')?.getAttribute('fill')
@@ -31,8 +41,9 @@ function expression(g){
    if(g.getAttribute?.('data-argument-type')==='text')return String(g.textContent).replaceAll('\u00a0',' ')
    return textOf(g)
  }
- const own=captions(g,ownText(g))
+ const raw=ownText(g),own=captions(g,raw)
  const values=args.map(expression)
+ if(typeof editorInputs==='function')editorInputs(raw,values,args)
  const op=own.join(' ')
  if(norm(g.getAttribute('data-category'))==='data'){
    const [first,second,third]=own
@@ -40,9 +51,12 @@ function expression(g){
    if(first==='¿'&&third==='contiene')return {action:'listcontainsitem',list:second,values}
    if(first==='elemento'&&second==='de'){
      const type=args[0]?.getAttribute('data-argument-type')
-     if(!type)throw Error('Entrada de lista ambigua. Prueba el archivo .mblock.')
-     return {action:type==='text'?'itemnumoflist':'itemoflist',list:third,values}
+     const action=raw[0]==='item # of'?'itemnumoflist':raw[0]==='item'?'itemoflist':
+      type==='text'?'itemnumoflist':type==='text number'?'itemoflist':listSockets.get(g)
+     if(!action)throw Error('Entrada de lista ambigua. Prueba el archivo .mblock.')
+     return {action,list:third,values}
    }
+   if(own.length===1&&g.querySelector?.('path[fill]')?.getAttribute('fill')?.toLowerCase()==='#ff661a')return {action:'listcontents',list:own[0],values:[]}
    return {variable:textOf(g)}
  }
  if(op==='une y')return {op:'unir',values}
@@ -81,22 +95,40 @@ function read(g,one=false){
    const left=matrix?.e??Number(c.getAttribute('transform')?.match(/translate\(\s*([-\d.]+)/)?.[1])
    return Number.isFinite(left)?Math.abs(left)>2:c.getBoundingClientRect().left>g.getBoundingClientRect().left+2
  })
- body=sub[0]?read(sub[0]):[]
- otherwise=sub[1]?read(sub[1]):[]
+ // A lone substack can belong to either branch. Compare it to the actual
+ // separator instead of assuming a fixed height or trusting insertion order.
+ const divider=g.getAttribute('data-shapes').includes('c-2')&&[...g.querySelectorAll('text')].find(t=>t.closest('g[data-shapes]')===g&&['si no','else'].includes(textOf(t)))
+ if(divider&&sub.length&&divider.getBoundingClientRect){
+   const y=divider.getBoundingClientRect().top
+   const first=sub.find(c=>c.getBoundingClientRect().top<y)
+   const second=sub.find(c=>c.getBoundingClientRect().top>=y)
+   body=first?read(first):[]
+   otherwise=second?read(second):[]
+ }else{
+   body=sub[0]?read(sub[0]):[]
+   otherwise=sub[1]?read(sub[1]):[]
+ }
  for(const c of sub)children.splice(children.indexOf(c),1)
  }
+ const raw=ownText(g),caption=captions(g,raw)
+ if(norm(g.getAttribute('data-category'))==='data'&&['fija','cambia'].includes(caption[0])){
+   rows.push({fields:caption,inputs})
+   g=one?null:children[0];continue
+ }
  if(typeof schoolVisual==='function'){
-   const raw=ownText(g),own=captions(g,raw)
    if(typeof editorInputs==='function')editorInputs(raw,inputs,args)
-   const parsed=schoolVisual(g,own,inputs,false)
+   const parsed=schoolVisual(g,caption,inputs,false)
    if(parsed){
     if(body)parsed.body=body
     rows.push(parsed);g=one?null:children[0];continue
    }
  }
- const title=norm(captions(g,ownText(g)).join(' ')||fields.join(' '))
+ const title=norm(caption.join(' ')||fields.join(' '))
+ // Keep variable names, argument text and nested operators out of control flow.
+ if(caption.length&&args.length)
+  fields.splice(0,fields.length,...caption)
  if(norm(g.getAttribute('data-category'))==='data'){
-   const dataFields=captions(g,ownText(g)),[verb]=dataFields
+   const dataFields=caption,[verb]=dataFields
    const cmd=({'añade':'data_addtolist','borra':'data_deleteoflist','borra todo de':'data_deletealloflist','inserta':'data_insertatlist','sustituye elemento':'data_replaceitemoflist'})[verb]
    if(typeof cmd==='string'){
      const list=verb==='sustituye elemento'?dataFields[2]:dataFields.at(-1)
@@ -147,14 +179,18 @@ function read(g,one=false){
  }
  return rows
 }
+function visualEvent(g){
+ const tokens=words(g)
+ const name=typeof schoolHat==='function'&&schoolHat(tokens)
+ if(name)return name
+ const [event,value]=tokens
+ if(event==='cuando clic en'||event==='cuando CyberPi se inicia')return '@inicio'
+ if(event==='al pulsar el botón'&&value)return '@botón '+norm(value)
+ if(event==='al recibir'&&value)return norm(value)
+}
 function hats(n){
- return [...document.querySelectorAll('.blocklyBlockCanvas > g[data-shapes=hat]')].filter(g=>{
- const event=norm(words(g).join(' '))
- if(g.closest('.blocklyFlyout'))return false
- if(typeof schoolHat==='function'&&schoolHat(words(g))===n)return !!g.getBoundingClientRect().width
- if(n.startsWith('@botón '))return g.getBoundingClientRect().width&&event==='al pulsar el botón '+n.slice(7)
- return g.getBoundingClientRect().width&&(n==='@inicio'?['cuando clic en','cuando cyberpi se inicia'].includes(event):event==='al recibir '+norm(n))
- })
+ return [...document.querySelectorAll('.blocklyBlockCanvas > g[data-shapes=hat]')].filter(g=>
+  !g.closest('.blocklyFlyout')&&visualEvent(g)===n&&g.getBoundingClientRect().width)
 }
 let snapshot=null,connected=false,lastEvent=0,source='—'
 function capture(){
@@ -293,7 +329,11 @@ async function interpret(rows,draw,pause,active,resolve=program,screen={labels:n
  case 'no':return !a
  case 'unir':return String(a)+b
  case 'redondear':return Math.round(num(a))
- default:if(/aleatorio|al azar/.test(x.op))return Math.floor(Math.random()*(num(b)-num(a)+1))+num(a)
+ default:if(/aleatorio|al azar/.test(x.op)){
+   const from=num(a),to=num(b),low=Math.min(from,to),span=Math.abs(to-from)
+   if(!span)return low
+   return low+(Number.isInteger(from)&&Number.isInteger(to)?Math.floor(Math.random()*(span+1)):Math.random()*span)
+ }
  throw Error('Operación no admitida: '+x.op)
  }
  }
@@ -390,6 +430,13 @@ async function interpret(rows,draw,pause,active,resolve=program,screen={labels:n
    if(l.length>200000)throw Error('Lista demasiado grande')
    continue
  }
+ if(f.includes('fija')||f.includes('cambia')){
+ const idx=f.findIndex(x=>x==='fija'||x==='cambia')
+ if(f[idx+2]==='a'||f[idx+2]==='unidades'||(idx===1&&f.length===3)){
+ const name=f[idx+1],v=arg(0,a)
+ if(school?.hw.monitors.includes('v'+name))revisions++
+ vars[name]=f[idx]==='fija'?(Number.isFinite(Number(v))?Number(v):v):Number(vars[name]??0)+num(v);continue
+ }}
  if(parameters){
    const values=args()
    await play(body,depth+1,new Map(parameters.map((k,i)=>[k,values[i]])))
@@ -434,7 +481,13 @@ async function interpret(rows,draw,pause,active,resolve=program,screen={labels:n
  if(full.includes('espera hasta que')){while(active()&&!halt&&!arg(0,false))await pause(25);continue}
  if(f.some(t=>/^env[ií]a/.test(t))){
    const msg=inputs[0]&&typeof inputs[0]==='object'?arg(0,a):a
-   const dest=resolve(norm(msg))
+   // A broadcast can be intended for a sprite or have no listeners.
+   // Keep lookup errors for a selected start event and malformed handlers.
+   let dest
+   try{dest=resolve(norm(msg))}catch(e){
+     if(/^(Evento ausente(?: |$)|No se encuentra el evento )/.test(e.message))continue
+     throw e
+   }
    if(asyncSend){
      deliver(dest,depth)
    }else await play(dest,depth+1)
@@ -478,13 +531,6 @@ async function interpret(rows,draw,pause,active,resolve=program,screen={labels:n
  for(let j=1;j<=48&&active()&&!halt;j++){const old=state.angle;state.angle=start+deg*(1-Math.cos(Math.PI*j/48))/2;school?.integrate(0,state.angle-old);draw(state);await pause(30)}
  continue
  }
- if(f.includes('fija')||f.includes('cambia')){
- const idx=f.findIndex(x=>x==='fija'||x==='cambia')
- if(f[idx+2]==='a'||f[idx+2]==='unidades'||(idx===1&&f.length===3)){
- const name=f[idx+1],v=arg(0,a)
- if(school?.hw.monitors.includes('v'+name))revisions++
- vars[name]=f[idx]==='fija'?(Number.isFinite(Number(v))?Number(v):v):Number(vars[name]??0)+num(v);continue
- }}
  if(f.includes('repite')&&body){
  const n=Math.round(num(arg(0,a)));if(n>100000)throw Error('Máximo de 100000 vueltas')
  for(let j=0;j<n&&active()&&!halt;j++){
@@ -658,7 +704,7 @@ function trigger(names,changed,old){
   if(!graph?.isRobot()){
    if(typeof schoolHat!=='function')return
    const headings=[...document.querySelectorAll('.blocklyBlockCanvas > g[data-shapes=hat]')].filter(g=>!g.closest('.blocklyFlyout')&&g.getBoundingClientRect().width)
-   const names=new Set(headings.map(g=>schoolHat(words(g))||(words(g)[0]==='al pulsar el botón'?'@botón '+norm(words(g)[1]):null)).filter(Boolean))
+   const names=new Set(headings.map(visualEvent).filter(name=>name?.startsWith('@')))
    graph={events:()=>[...names],program}
   }
   const match=graph.events().filter(n=>{
@@ -789,7 +835,7 @@ function receiver(target){
 }
 function locate(target){
  const stack=target.closest?.(selector)
- if(stack?.matches('g[data-shapes=stack],g[data-shapes^=c-block]')&&stack.closest('.blocklyBlockCanvas')&&!stack.closest('.blocklyFlyout')&&!target.closest('.blocklyEditableText,.blocklyDropdownText')){
+ if(stack?.matches('g[data-shapes^=stack],g[data-shapes^=c-block]')&&stack.closest('.blocklyBlockCanvas')&&!stack.closest('.blocklyFlyout')&&!target.closest('.blocklyEditableText,.blocklyDropdownText')){
    let rows
    try{rows=capture()?.displayBlock(stack.getAttribute('data-id'))}catch{}
    if(!rows&&stack.matches('g[data-shapes^=c-block]'))rows=[read(stack,true)[0]]
@@ -807,19 +853,13 @@ function locate(target){
  let info
  try{info=capture()?.eventFor(hat.getAttribute('data-id'))}catch{}
  if(info)return {hat,name:info}
- if(typeof schoolHat==='function'){
-  const name=schoolHat(words(hat))
-  if(name)return {hat,name}
- }
- const [event,name]=words(hat)
- if(event==='cuando clic en'||event==='cuando CyberPi se inicia')return {hat,name:'@inicio'}
- if(event==='al pulsar el botón'&&name)return {hat,name:'@botón '+norm(name)}
- if(event!=='al recibir'||!name){
+ const name=visualEvent(hat)
+ if(!name){
    if(hat.closest('.blocklyFlyout'))return null
    return {hat,error:Error('Evento no admitido: '+words(hat).join(' ').slice(0,90))}
  }
- if(!hat.querySelector(selector))return null
- return {hat,name:name.toLowerCase()}
+ if(!name.startsWith('@')&&!hat.querySelector(selector))return null
+ return {hat,name}
 }
 document.addEventListener('pointerdown',e=>{
  const hit=e.button===0?receiver(e.target):null
@@ -877,5 +917,20 @@ document.addEventListener('click',e=>{
  if(e.target.closest('.btn-stopall'))stop()
 },true)
 window.addEventListener('pagehide',()=>{stop();relay?.close();relay=null})
+if(typeof MutationObserver!=='undefined'){
+ const listSelector='g[data-category="Data"][data-shapes^="reporter"]'
+ const observeList=node=>{
+  if(node.nodeType!==1)return
+  if(node.matches(listSelector))rememberListSocket(node)
+  for(const g of node.querySelectorAll(listSelector))rememberListSocket(g)
+ }
+ observeList(document.documentElement)
+ new MutationObserver(records=>{
+  for(const r of records){
+   if(r.target.matches?.(listSelector))rememberListSocket(r.target)
+   for(const node of r.addedNodes)observeList(node)
+  }
+ }).observe(document.documentElement,{subtree:true,childList:true})
+}
 capture();setInterval(()=>{if(!host.isConnected)document.documentElement.append(host)},1200)
 })()

@@ -39,6 +39,7 @@ function schoolVisual(g,own,values,reporter){
  const side=own.at(-1)?.toLowerCase()
  const axis=own.find(w=>/^[xyz]$/i.test(w))?.toLowerCase()
  if(reporter){
+  if(t.startsWith('competición en'))return dev('makex_mode',key(side==='automática'?'auto':side))
   if(t.includes('fuera de rango')&&t.includes('ultrasonido'))return us('out_of_range')
   if(t.includes('ultrasonido')&&t.includes('brillo'))return us('get_bri',{order:b})
   if(t.includes('del motor con encoder'))return t.includes('ángulo')?dev('encoder_motor_get_angle',{inputMenu_1:a}):dev('encoder_motor_get_speed',{inputMenu_2:a,fieldMenu_3:t.includes('potencia')?'power':'speed'})
@@ -107,7 +108,7 @@ function schoolVisual(g,own,values,reporter){
  if(t.startsWith('tabla, escribir'))return dev('display_table_add_data_at_row_column_2',{string_3:values[0],...key(b),fieldMenu_2:c})
  if(t==='pantalla')return dev('display_rotate_to_2',key(typeof a==='string'?a.match(/-?\d+/)?.[0]:a))
  if(t.startsWith('sensor de ultrasonido')){
-  if(t.includes('emoción'))return us('show_emotion',{emotion:b==='esperando'?'sleepy':b})
+  if(t.includes('emoción'))return us('show_emotion',{emotion:['esperando','standby'].includes(b)?'sleepy':b})
   if(t.includes('apagada'))return us('off_led',{inputMenu_3:b})
   return us(t.includes('aumentar')?'add_bri':'set_bri',{order:b,bv:c})
  }

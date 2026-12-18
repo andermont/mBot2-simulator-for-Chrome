@@ -111,7 +111,8 @@ async function educationCases({examples:E,run,api,test,eq,B,ref,show,set,inc}){
  }
  await read('name','mBot2 Simulator')
  await read('battery_macaddress_blename_and_so_on',63,[],{battery:63})
- await action('makex_mode','makex','auto')
+ await read('makex_mode',true,[],{makex:'auto'})
+ await read('makex_mode',false,[],{makex:'manual'})
  const stop=E.encoder_motor_stop,start=E.encoder_motor_set,timed=E.encoder_motor_set_with_time
  await action('encoder_motor_set_with_time',r=>[Math.round(r.hw.angle[0]),Math.round(r.wait.reduce((a,b)=>a+b,0)),r.hw.rpm],[300,1000,[0,0]])
  await action('encoder_motor_set',r=>r.frames[0].hw.rpm,[50,0],[],start,[B('control_wait',{DURATION:0.1}),stop])

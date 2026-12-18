@@ -6,9 +6,9 @@ function test(file,...argv){
  const r=spawnSync(process.execPath,[file+'.cjs',...argv],{cwd:root,timeout:45000,encoding:'utf8',windowsHide:true})
  console.log(file,r.status===0?'OK':'FAIL')
  if(r.status!==0){failed++;console.error(r.error||r.stderr,r.stdout)}
- else if(file==='test/projects'||file==='test/blocks'||file==='test/combinations')console.log(r.stdout.trim())
+ else if(file==='test/projects'||file==='test/blocks'||file==='test/combinations'||file==='test/visual'||file==='test/generated')console.log(r.stdout.trim())
 }
-for(const t of ['test/icons','test/core','test/api','test/beta','test/order','test/blocks','test/combinations','test/reliability','test/voice'])test(t)
+for(const t of ['test/icons','test/core','test/api','test/beta','test/order','test/blocks','test/combinations','test/visual','test/generated','test/reliability','test/voice'])test(t)
 if(process.argv.includes('--projects')){
  const local=path.resolve(root,'..')
  const fixtures=fs.readdirSync(local).filter(f=>f.endsWith('.mblock')).map(f=>path.join(local,f))

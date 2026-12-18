@@ -75,7 +75,10 @@ async function checkServices({api,test,eq,run,show,ref,B,set}){
    eq(r.label.text,8)
   })
   await check(read,async()=>{
-   const r=await val(read,[block('set_wifi_broadcast_with_value',{value:34}),block('set_cloud_broadcast_with_value',{message:'message',value:17})],{message:'message'})
+   // The value socket is text. Use numeric reporters to test typed delivery.
+   const r=(await run([block('set_wifi_broadcast_with_value',{value:ref('a')}),block('set_cloud_broadcast_with_value',{message:'message',value:ref('b')}),show(ref('r'))],{
+    a:B('operator_add',{NUM1:30,NUM2:4}),b:B('operator_add',{NUM1:10,NUM2:7}),r:block(read,{message:'message'})
+   })).label.text
    eq(r,bus==='lan'?34:17)
   })
  }

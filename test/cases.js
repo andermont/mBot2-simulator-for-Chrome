@@ -53,7 +53,7 @@ async function checkCases(api,cat){
  const on=B('led_show_single_with_color_2',{fieldMenu_1:'all',color_1:'#d0021b'})
  for(const id of ['led_show_single_with_color_and_time_2','led_show_single_with_color_2','led_show_single_with_rgb_and_time','led_show_single_with_rgb_2']){
  await test(id,async()=>{
-  const timed=id.includes('time'),res=await run([B(id,{fieldMenu_1:2,...(id.includes('rgb')?{r:208,g:2,b:27}:{color_1:'#d0021b'}),...(timed?{number_3:0.25}:{})})])
+  const timed=id.includes('time'),res=await run([B(id,{fieldMenu_1:2,...(id.includes('rgb')?{r:208,g:2,b:27}:{color_1:'#d0021b'}),...(timed?{[id.includes('rgb')?'number_5':'number_3']:0.25}:{})})])
   eq(res.frames[0].led,[null,[208,2,27],null,null,null]);if(timed){eq(res.wait,[250]);eq(res.led[1],null)}
  })}
  await test('led_off_2',async()=>eq((await run([on,B('led_off_2',{fieldMenu_1:2})])).led.slice(0,2),[[208,2,27],null]))
@@ -74,7 +74,12 @@ async function checkCases(api,cat){
  for(const id of ['control_repeat','control_repeat_until','control_if_repeat_new'])await test(id,async()=>eq((await run([set(0),B(id,{TIMES:3,CONDITION:ref('c'),SUBSTACK:ref('sub')})],{sub:inc,c:B(id.endsWith('new')?'operator_lt':'operator_equals',{OPERAND1:ref('v'),OPERAND2:3}),v:variable})).vars.n,3))
  await test('control_wait_until',async()=>eq((await run([B('control_wait_until',{CONDITION:1}),set(3)])).vars.n,3))
  await test('control_stop',async()=>eq((await run([set(3),B('control_stop',{},{STOP_OPTION:'all'}),set(9)])).vars.n,3))
- await test('control_forever',async()=>{let n=0;await api.interpret([{fields:['para siempre'],body:[{fields:['','cambia','n','unidades'],inputs:[1]}]}],s=>n=s.vars.n,async()=>{},()=>n<3);eq(n,3)})
+ await test('control_forever',async()=>{
+  const graph=api.compileGraph({h:{...flag(),topLevel:true,next:'loop'},loop:B('control_forever',{SUBSTACK:ref('inc')}),inc})
+  let n=0,steps=0
+  await api.interpret(graph.program('@inicio'),s=>n=s.vars.n,async()=>{},()=>n<3&&++steps<100)
+  eq(n,3)
+ })
  await test('move_straight_with_cm_and_inch',async()=>eq(Math.round((await run([B('move_straight_with_cm_and_inch',{POWER:20},{DIRECTION:'forward',fieldMenu_3:'cm'})])).dy),-20))
  await test('cw_and_ccw_with_angle',async()=>eq((await run([B('cw_and_ccw_with_angle',{ANGLE:90},{fieldMenu_1:'cw'})])).angle,-90))
  for(const id of ['move_direction_with_time','move_direction_with_rpm','encoder_motor_drive_speed2','encoder_motor_stop'])await test(id,async()=>{
@@ -97,7 +102,7 @@ async function checkCases(api,cat){
  for(const id of ['play_buzzer_tone','play_buzzer_tone_with_time','stop_audio'])await test(id,async()=>{
    const {trace,clock}=api.audioProbe
    clock.ms=0;trace.length=0
-   const start=B('play_buzzer_tone',{number_1:700}),stop=B('stop_audio')
+   const start=B('play_buzzer_tone',{number_2:700}),stop=B('stop_audio')
    if(id==='play_buzzer_tone_with_time'){
      await run([B(id,{number_1:440,number_2:0.25})])
      eq(trace,[['start',440,0],['stop',440,250]])

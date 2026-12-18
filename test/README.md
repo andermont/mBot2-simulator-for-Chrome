@@ -5,6 +5,10 @@ Run the following commands from the repository root with Node.js 24. No package 
 | Command | Purpose |
 | --- | --- |
 | `node test/all.cjs` | Run standalone checks, including icon rendering, block behavior, combinations and reliability. |
+| `node test/visual.cjs` | Run the catalogue expectations with reconstructed Spanish and English blocks. |
+| `node test/generated.cjs` | Run 4,096 generated programs via graph, Spanish SVG and English SVG. Optional arguments are count, seed and first index. |
+| `node test/stress.cjs` | Check 100,000 distinct programs in batches on up to five workers. See [counts by block type](STRESS.md). |
+| `node test/combinations.cjs` | Check all 673 combinations and replay each through both visual readers. Prints elapsed time and groups failures by language and symptom. |
 | `node test/blocks.cjs --report` | Refresh [block coverage](COVERAGE.md). |
 | `node test/compare.cjs --report` | Compare the working tree with Git commit `90cdc0e` and refresh [the report](COMPARISON.md). Requires that commit locally. |
 | `node test/projects.cjs one.mblock two.mblock` | Run event handlers in local exercises. |
@@ -16,6 +20,61 @@ Run the following commands from the repository root with Node.js 24. No package 
 ## Build the download
 
 After testing, stage the intended files in `extension/`. From the repository root run `git write-tree` and use the returned tree ID in `git -c core.autocrlf=false archive --format=zip --output=mBot2-Simulator.zip TREE_ID:extension`. This puts `manifest.json` at the archive root and includes the nested `voice/` directory. Extract to an empty folder and run the voice and block tests against that copy before staging the ZIP. Keep private classroom projects outside the repository.
+
+## Visual catalogue and generated programs
+
+The mBot2 palettes inspected on 18 December 2026 contained 212 entries per language. The four Wi-Fi entries appear twice. [palette.js](palette.js) contains one layout per unique type, keyed by opcode suffix. Each row specifies shape, Spanish and English captions, input order and an optional English order. A vertical bar separates caption nodes. Shape codes are s (stack), a (terminal stack), h (hat), c (control), f (forever), b (boolean) and r (round). Inputs default to numeric text. Prefixes t, d, p, c and v indicate plain text, dropdown, note, colour and message. The fixtures use observed menu labels and representative substitutions. They do not download data from mBlock.
+
+The catalogue reuses the expected behavior from [cases.js](cases.js) and its education and service cases. A type only counts when its layout was built and its checks succeeded. Some tests use simplified graphs, such as a reporter in a label to inspect the result directly. External services and audio are simulated. The MakeX stage is a manual input.
+
+[generated.js](generated.js) varies 40 program families across the 208 types. Examples include an unanswered broadcast followed by a loop, random numbers with reversed bounds, sensor events, recording and playback, lists, multiple labels, chassis movement and extension ports. Each case checks expected results and compares the executed block sequence, label changes, wait times and final state across all three readers. Repeated identical label frames are collapsed.
+
+[trace.cjs](trace.cjs) instruments in-memory test copies of the readers and interpreter. It records dispatched events, visited instructions and evaluated expressions. Blocks inside skipped branches do not count. The tests control the clock and random numbers and simulate hardware and services. A passing result does not cover every parameter, every interaction or the live editor. All three readers share the same interpreter.
+
+The long run checks for duplicate graphs across batches before starting workers. It fails on any failed batch or missing catalogue type for runs of 4,096 or more. Set `MBOT_COVERAGE=1` to get per-type counts as JSON. Both runners accept count, seed and first index, in that order. The browser lab runs the first 4,096 default cases on real SVG elements.
+
+- Run `node test/generated.cjs 4096 8734` or `node test/generated.cjs 4096 2307` for additional deterministic batches. The default seed is 20261218.
+- Replay a failure by index. Use `node test/generated.cjs 1 20261218 5` for broadcasts or `node test/generated.cjs 1 20261218 29` for random numbers. Each command prints the graph and runs it through all three readers.
+- Spanish has two identical list captions once a variable replaces the original input. The fixture models adding the variable after the input becomes visible. A separate browser check exercises the actual observer and the explicit warning on a cold import. If the editor does not expose a graph and the type is ambiguous, open the .mblock file from the simulator menu.
+
+## Classroom integration in the live editor
+
+On 18 December 2026 the installed development extension ran 50 Spanish and 50 English exercises in the Chrome mBlock editor. These were paired variants of 50 scenarios with language-specific parameters. The projects included all 208 catalogue types. Presence in the projects does not measure live execution of each individual opcode.
+
+| Check | First run | Final three rounds |
+| --- | ---: | ---: |
+| Spanish editor | 48/50 | 150/150 |
+| English editor | 46/50 | 150/150 |
+| Delivery to a second tab | Timing of first observation inconclusive | 18/18 |
+
+The initial files left two empty sockets. The continuous buzzer uses `number_2` and the timed RGB LED uses `number_5` for its duration. The English editor also kept an imported servo angle and RGB probe ahead of their selectors in the DOM despite drawing them on the right. The reader now uses the visible order for those inputs and LED strip ports. Regression tests cover both DOM orders and check strip contents. The peer page now records the label at paint time.
+
+### Repeat the check
+
+1. Use a fresh local mBot2 project with the default assets, mBot2 selected, and the ultrasonic and Quad RGB extensions enabled. Run `node test/classroom.cjs template.mblock ../classroom-run` with an empty destination outside the repository. This requires bsdtar with ZIP support. The generator retains the template assets and device metadata, so keep these outputs private.
+2. Disable other simulator copies and load the generated `lab-extension` unpacked in a test profile. Keep physical devices disconnected. Use two fresh mBlock tabs in the same profile. Import `ES.mblock` and `ES-peer.mblock` through the editor with Spanish selected. Wait for 59 and 11 hats respectively.
+3. On the peer, press **Events** and check for test0 through test6. Enable **Relay** in both panels. Press **Run 3** on the main tab and wait for 150/150. Check that the peer shows 61, 83 and pingES, in order, three times.
+4. Close both tabs. Switch to English and repeat with the EN pair. Expect 63, 85 and pingEN three times. Restore the original language and extension after the check.
+
+The panel calls the installed extension's event selection and playback functions on mBlock's rendered SVG. It resets the simulation between cases, checks label transitions, motion, LED and port state and verifies nonempty canvas output for visible text. Expected values combine explicit checks with a graph-based reference using the same interpreter. The seven extra events are triggered programmatically. Recording uses program tones. The speech case checks completion without a fallback. Manual clicks, audible quality, physical microphone permissions and a real robot need separate checks.
+
+## Fast bilingual regression checks
+
+Run `node test/combinations.cjs` after reader or interpreter changes. The same cases run on the local browser page with real SVG layout. The visual fixtures reproduce selected captions, field order, nested inputs and loop bodies from the Spanish and English palettes. They are hand-built and can drift when mBlock changes.
+
+| Cases | What is checked |
+| ---: | --- |
+| 40 | Countdown frames with and without a leading clear |
+| 16 | Literal text versus variables, including coordinates |
+| 300 | LED strip, pixel and shift |
+| 180 | Servo port and angle |
+| 128 | Quad RGB probe, line or background, and sensor mask |
+| 6 | Message scheduling and encoder movement |
+| 3 | Expected errors for invalid inputs or unsupported code |
+
+The suite compares visual output with the graph interpreter and checks expected results. Sensor cases compare the reader and device directly with a bit mask. Two extra checks verify the RGB value reporter's probe and sensor index. The test runner supplies events and skips real delays. Node uses a small DOM substitute. The browser uses the same fixtures in an attached SVG.
+
+When changing a layout, check one representative program per affected layout and language in the live editor with the installed extension. Include clicks, event dispatch, audio permissions, worker communication or multiple tabs when those paths change. Reproduce any discrepancy in the smallest relevant fixture before fixing it. Replaying all parameter values by hand is unnecessary.
 
 ## Browser tests
 

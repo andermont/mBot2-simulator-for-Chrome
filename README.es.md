@@ -6,9 +6,11 @@
 
 Prueba tus programas de mBot2 en [mBlock](https://ide.mblock.cc/) sin conectar un robot. El simulador aparece en el propio editor de Chrome. Puedes ver los LED, la pantalla y los movimientos mientras cambias los bloques.
 
-**[Descargar mBot2 Simulator · beta 0.10.1](https://github.com/andermont/mBot2-simulator-for-Chrome/raw/refs/heads/main/mBot2-Simulator.zip)**
+**[Descargar mBot2 Simulator · beta 0.11.0](https://github.com/andermont/mBot2-simulator-for-Chrome/raw/refs/heads/main/mBot2-Simulator.zip)**
 
-Esta beta permite usar mBlock en español o inglés, añade voces sin conexión en ambos idiomas, corrige los tamaños de las etiquetas y muestra el tiempo de grabación y reproducción. Para los bloques de IA, nube y clima, inicia sesión en mBlock y selecciona el modo **Cargar**.
+Esta beta mejora la lectura de bucles, listas, mensajes, servos, tiras LED y sensores RGB en español e inglés. Si al importar un ejercicio aparece «Entrada de lista ambigua», haz clic derecho en el robot y abre ahí el archivo `.mblock`.
+
+Para los bloques de IA, nube y clima, inicia sesión en mBlock y selecciona el modo **Cargar**.
 
 ## Instalación en Chrome
 
@@ -20,7 +22,7 @@ Esta beta permite usar mBlock en español o inglés, añade voces sin conexión 
 
 ## Actualizar
 
-**Si ya lo tienes instalado**, descomprime el ZIP en la carpeta que cargaste en Chrome y sustituye los archivos. Pulsa Recargar en la ficha de la extensión en `chrome://extensions`. Guarda tu ejercicio y recarga la pestaña de mBlock. El robot debe mostrar la versión **0.10.1**.
+**Si ya lo tienes instalado**, descomprime el ZIP en la carpeta que cargaste en Chrome y sustituye los archivos. Pulsa Recargar en la ficha de la extensión en `chrome://extensions`. Guarda tu ejercicio y recarga la pestaña de mBlock. El robot debe mostrar la versión **0.11.0**.
 
 ## Uso
 
@@ -53,7 +55,7 @@ Por defecto se graban los sonidos del programa. **Activar micro una vez** pide a
 
 Para probar el código directamente, desactiva la copia anterior, carga la carpeta [extension](extension/) desde `chrome://extensions` y recarga mBlock.
 
-Ejecuta `node test/all.cjs` desde la carpeta del proyecto. Consulta la [comparativa con la beta 0.9.4](test/COMPARISON.md) y las [pruebas locales](test/README.md). La compatibilidad de cada bloque con el editor debe comprobarse aparte.
+Ejecuta `node test/all.cjs` desde la carpeta del proyecto. Consulta la [comparativa con la beta 0.9.4](test/COMPARISON.md) y las [pruebas locales](test/README.md). Ejecuta `node test/stress.cjs` para repetir las [100.000 pruebas internas](test/STRESS.md). Las [pruebas en Chrome](test/README.md#classroom-integration-in-the-live-editor) usan una copia de la extensión preparada para ello.
 
 ## 0.7.0 · Integración experimental
 

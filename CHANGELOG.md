@@ -2,6 +2,25 @@
 
 [Download the current beta](https://github.com/andermont/mBot2-simulator-for-Chrome/raw/refs/heads/main/mBot2-Simulator.zip). Earlier versions used the name AulaBot.
 
+## 0.11.0 beta · 2026-12-18
+
+### Fixed
+
+- Read servo angles, LED strip positions and Quad RGB probes correctly when the English editor draws imported fields in a different order.
+- Keep variable names and label text separate from block instructions. Run the correct branch when only the else branch contains blocks.
+- Let a script continue after a broadcast with no robot listener. This includes messages meant for Panda.
+- Handle reversed and decimal random ranges and distinguish continuous forward motion from timed motion in English.
+- Distinguish list items from item positions. If the Spanish editor hides the difference after import, the simulator asks you to open the .mblock file from the robot menu.
+
+### Added
+
+- Choose the simulated MakeX stage in the robot panel.
+- Reproduce classroom exercises with a separate test build. The download contains only the extension.
+
+### Verification
+
+The installed extension passed 300 automated runs in the live Chrome editor across 50 scenarios in Spanish and English, plus 18 cross-tab deliveries. The internal suite passed 100,000 distinct programs covering all 208 catalogue types. These checks use simulated hardware and do not cover every block combination. See the [test guide](test/README.md) and [coverage by block](test/STRESS.md).
+
 ## 0.10.1 beta · 2026-12-18
 
 - Read English mBlock captions alongside Spanish ones, including differences in the order of language, servo and LED strip inputs. Keep user text and names intact.

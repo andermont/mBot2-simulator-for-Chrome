@@ -122,7 +122,7 @@ function editorCaption(own,category=''){
  if(a==='button')return [c==='pressed?'?'¿pulsado botón':'número de pulsaciones del botón',b]
  if(a==='reset button')return ['reiniciar contador de pulsaciones del botón',b]
  if(a==='competition in')return ['competición en','etapa',b==='automatic'?'automática':b]
- if(/^moves (forward|backward)/.test(a))return [a.includes('back')?'retrocede':'avanza','a',key.includes('for')?'rpm durante':'rpm']
+ if(/^moves (forward|backward)/.test(a))return [a.includes('back')?'retrocede':'avanza','a',/\bfor\b/.test(key)?'rpm durante':'rpm']
  if(a==='moves')return [c,b.includes('back')?'retrocede':'avanza']
  if(a==='turns')return ['girar a la',b==='right'?'derecha':'izquierda','°']
  if(a==='stop encoder motor')return ['para motor con encoder',b]
@@ -144,10 +144,15 @@ function editorCaption(own,category=''){
  return own
 }
 function editorInputs(own,inputs,args){
+ if(inputs.length<2)return
  const [a,b]=own
- // English and Spanish place the language, LED strip and servo selectors on opposite sides.
- if(a==='speak'||a==='increase servo'||(a==='LED strip'&&b==='LED')){
-  const index=a==='speak'?args.findIndex(el=>el.getAttribute('data-argument-type')==='dropdown'):0
-  if(index===0&&inputs.length>=2)[inputs[0],inputs[1]]=[inputs[1],inputs[0]]
- }
+ const probe=a?.toLowerCase()==='quad rgb sensor'&&b?.toLowerCase()==='probe'
+ const reversed=probe||a==='increase servo'||(a==='LED strip'&&b==='LED')
+ // In English the sensor index or port is drawn on the left. Imported
+ // stacks may keep the opposite DOM order, even after changing languages.
+ if(reversed){
+  const [first,second]=args.map(node=>node.getBoundingClientRect().left)
+  if(first>second)return
+ }else if(a!=='speak'||args[0].getAttribute('data-argument-type')!=='dropdown')return
+ ;[inputs[0],inputs[1]]=[inputs[1],inputs[0]]
 }
