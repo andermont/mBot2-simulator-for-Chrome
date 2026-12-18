@@ -61,7 +61,8 @@ const drumBank=[
  ['claves','claves',835,1.93,'sine']
 ]
 function soundPatch(bank,id){
- const patch=bank.find(row=>row[0]===id||row[1]===id)
+ const normalized=id.replace(/\s+/g,'-')
+ const patch=bank.find(row=>row[0]===normalized||row[1]===id)
  if(!patch)throw Error('Sonido desconocido en este proyecto')
  return patch
 }

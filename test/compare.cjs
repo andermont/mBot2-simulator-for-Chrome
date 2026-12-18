@@ -34,8 +34,8 @@ async function run(rev){
  '- Sensor readings are manual. Motor geometry, sound, LED animations and ultrasonic expressions are approximate. Digital pins use 0 or 5 V and PWM uses an average.',
  '- Calibration, chassis settings, competition mode and locks change virtual state. Panda tracking displays coordinates without driving the sprite.',
  '- The Python block supports a console call with a double-quoted string literal. It never evaluates arbitrary project code.',
- '- The browser harness uses a simulated Chrome interface. It checks Spanish visual parsing separately from the interpreter. Physical hardware and other menu variants remain unverified.',
- '- Audio tests use synthetic sounds and a mock recorder. Microphone access and system voices require separate testing. Recognition takes text from the panel. Translation uses a short dictionary or a configured example.',
+ '- The browser harness uses a simulated Chrome interface. It checks selected Spanish and English captions separately from the interpreter. Physical hardware and other menu variants remain unverified.',
+ '- Interpreter examples use mock audio. See the [test guide](README.md) for separate checks of the microphone and the bundled Spanish and English voices. Recognition takes text from the panel. Translation uses a short dictionary or a configured example.',
  '- The clock uses local time with the requested UTC offset. Weather and air quality come from the panel. LAN and cloud messages stay in the project or optionally pass between opted-in tabs of the extension.','',
  '## Pending cases','',...groups.flatMap(([k,s])=>{const missing=s.split(/\s+/).filter(id=>id&&now.results[id]!=='ok');return missing.length?['- '+k+' — '+missing.join(', ')]:[]})]
  if(!now.pending.length&&!now.errors.length)lines.push('All listed types have a passing example.')

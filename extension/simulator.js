@@ -1,9 +1,25 @@
 (()=>{
 'use strict'
 const selector='g[data-shapes=stack],g[data-shapes^=c-block],g[data-shapes=hat]'
-const words=g=>[...g.querySelectorAll('text')].filter(t=>t.closest(selector)===g).map(t=>t.textContent.trim().replace(/\s+/g,' '))
+const ownText=g=>[...g.querySelectorAll('text')].filter(t=>t.closest('g[data-shapes]')===g).map(textOf)
+const captions=(g,own)=>typeof editorCaption==='function'?editorCaption(own,norm(g.getAttribute('data-category'))):own
+function words(g){
+ const labels=[...g.querySelectorAll('text')].filter(t=>t.closest(selector)===g)
+ const own=labels.filter(t=>t.closest('g[data-shapes]')===g).map(textOf)
+ const fixed=captions(g,own)
+ if(fixed===own)return labels.map(textOf)
+ const extra=labels.filter(t=>t.closest('g[data-shapes]')!==g).map(t=>{
+  const child=t.closest('g[data-shapes]')
+  return own[0]==='if'&&textOf(t)==='answer'&&!child.hasAttribute('data-argument-type')?'respuesta':textOf(t)
+ })
+ return [...fixed,...extra]
+}
+const fontNames=new Map([['small','pequeño'],['medium','mediano'],['middle','mediano'],['en el centro','mediano'],['large','grande'],['big','grande'],['super big','muy grande']])
+const fontName=v=>fontNames.get(norm(v))||norm(v)
+const fontPixels=new Map([['pequeño',12],['mediano',16],['grande',24],['muy grande',32]])
+const pixelSize=v=>fontPixels.get(fontName(v))||Number(v)
 const sensors={distancia:100,luz:50,sonido:0,linea:0,battery:100,A:false,B:false}
-const device=()=>[...document.querySelectorAll('button')].some(b=>b.textContent.includes('En vivo'))
+const device=()=>[...document.querySelectorAll('button')].some(b=>/En vivo|\bLive\b|UploadLive/i.test(b.textContent))
 const norm=x=>String(x).trim().toLowerCase().replace(/\s+/g,' ')
 const textOf=e=>e.textContent.trim().replace(/\s+/g,' ')
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v))
@@ -11,8 +27,11 @@ function expression(g){
  if(g.getAttribute?.('data-argument-type')==='var')return {variable:textOf(g)}
  if(g.getAttribute?.('data-argument-type')==='colour')return g.querySelector('path[fill]')?.getAttribute('fill')
  const args=[...g.children].filter(c=>c.matches('g[data-shapes]'))
- if(!args.length&&g.hasAttribute('data-argument-type'))return textOf(g)
- const own=[...g.querySelectorAll('text')].filter(t=>t.closest('g[data-shapes]')===g).map(textOf)
+ if(!args.length&&g.hasAttribute('data-argument-type')){
+   if(g.getAttribute?.('data-argument-type')==='text')return String(g.textContent).replaceAll('\u00a0',' ')
+   return textOf(g)
+ }
+ const own=captions(g,ownText(g))
  const values=args.map(expression)
  const op=own.join(' ')
  if(norm(g.getAttribute('data-category'))==='data'){
@@ -38,7 +57,7 @@ function expression(g){
    const parsed=schoolVisual(g,own,values,true)
    if(parsed)return parsed
  }
- const label=norm(g.textContent)
+ const label=norm(own.join(' ')||g.textContent)
  if(/distancia/.test(label)&&!g.hasAttribute('data-argument-type'))return {sensor:'distancia'}
  if(/brillo del led/.test(label))return {sensor:'led'}
  if(/cronómetro|temporizador/.test(label))return {sensor:'tiempo'}
@@ -67,19 +86,20 @@ function read(g,one=false){
  for(const c of sub)children.splice(children.indexOf(c),1)
  }
  if(typeof schoolVisual==='function'){
-   const own=[...g.querySelectorAll('text')].filter(el=>el.closest('g[data-shapes]')===g).map(textOf)
+   const raw=ownText(g),own=captions(g,raw)
+   if(typeof editorInputs==='function')editorInputs(raw,inputs,args)
    const parsed=schoolVisual(g,own,inputs,false)
    if(parsed){
     if(body)parsed.body=body
     rows.push(parsed);g=one?null:children[0];continue
    }
  }
- const title=norm(fields.join(' '))
+ const title=norm(captions(g,ownText(g)).join(' ')||fields.join(' '))
  if(norm(g.getAttribute('data-category'))==='data'){
-   const [verb]=fields
+   const dataFields=captions(g,ownText(g)),[verb]=dataFields
    const cmd=({'añade':'data_addtolist','borra':'data_deleteoflist','borra todo de':'data_deletealloflist','inserta':'data_insertatlist','sustituye elemento':'data_replaceitemoflist'})[verb]
    if(typeof cmd==='string'){
-     const list=verb==='sustituye elemento'?fields[2]:fields.at(-1)
+     const list=verb==='sustituye elemento'?dataFields[2]:dataFields.at(-1)
      rows.push({fields:[cmd],list,inputs:verb==='añade'?['',inputs[0]]:inputs})
      g=one?null:children[0];continue
    }
@@ -104,20 +124,20 @@ function read(g,one=false){
    g=one?null:children[0];continue
  }
  if(title.includes('color de pincel')&&args.length===1)inputs.splice(0,1,...rgbPicker(inputs[0]))
- if(fields.includes('escribe'))fields.splice(0,fields.length,title.includes('línea siguiente')?'display_println':'display_print')
+ if(/^escribe(?: |$)/.test(title))fields.splice(0,fields.length,title.includes('línea siguiente')?'display_println':'display_print')
  if(title.includes('color de pincel')&&args.length===3)inputs.splice(0,3,...ordered())
  const display=/muestra etiqueta|mostrar etiqueta|centrado en la pantalla/.test(title)
  if(display){
    const count=title.includes('en x:')?3:1
    const params=sorted.filter(c=>c.getAttribute?.('data-argument-type')!=='dropdown')
    const menu=sorted.find(c=>c.getAttribute?.('data-argument-type')==='dropdown')
-   const size=norm(menu?.textContent||fields.find(x=>/^(pequeño|mediano|grande)$/i.test(x))||'pequeño')
+   const size=fontName(menu?.textContent||fields.findLast(x=>fontPixels.has(fontName(x)))||'pequeño')
    if(params.length<count)throw Error('Faltan datos de la etiqueta')
    inputs.splice(0,inputs.length,...params.slice(0,count).map(expression))
    if(title.includes('en x:'))fields.splice(0,fields.length,'','','',size,'muestra etiqueta','en X:')
    else if(title.includes('centrado en la pantalla'))fields.splice(0,fields.length,'',size,'centrado en la pantalla')
  }
- if(fields.some(t=>/^env[ií]a/.test(t))){
+ if(/^env[ií]a(?: |$)/.test(title)){
    rows.push({fields:[inputs[0]??fields[0],'envia'],inputs,asyncSend:!title.includes('y espera')})
    g=one?null:children[0];continue
  }
@@ -379,7 +399,7 @@ async function interpret(rows,draw,pause,active,resolve=program,screen={labels:n
  if(full==='continuar')throw continueLoop
  if(a==='console_set_font'){
    const size=arg(0,12)
-   screen.font=({pequeño:12,mediano:16,grande:24})[norm(size)]||Number(size)
+   screen.font=pixelSize(size)
    if(![12,16,24,32].includes(screen.font))throw Error('Tamaño de impresión no admitido')
    continue
  }
@@ -490,8 +510,8 @@ async function interpret(rows,draw,pause,active,resolve=program,screen={labels:n
    continue
  }
  if(full==='borra la pantalla'){revisions++;school?.clear();state.label=null;state.labels.clear();screen.lines=[]}
- else if(f.includes('muestra etiqueta')&&f.includes('en X:'))state.label={id:labelId,color:brush,text:arg(0,a),x:num(arg(1,b)),y:num(arg(2,c)),size:fontSize||({pequeño:12,mediano:16,grande:24})[d]||12}
- else if(f.includes('centrado en la pantalla'))state.label={id:labelId,color:brush,text:arg(0,a),x:80,y:64,size:fontSize||({pequeño:12,mediano:16,grande:24})[b]||12,center:true}
+ else if(f.includes('muestra etiqueta')&&f.includes('en X:'))state.label={id:labelId,color:brush,text:arg(0,a),x:num(arg(1,b)),y:num(arg(2,c)),size:fontSize||fontPixels.get(fontName(d))||12}
+ else if(f.includes('centrado en la pantalla'))state.label={id:labelId,color:brush,text:arg(0,a),x:80,y:64,size:fontSize||fontPixels.get(fontName(b))||12,center:true}
  else if(f.includes('escribe'))state.label={id:labelId,color:brush,text:arg(0,a),x:0,y:0,size:12}
  else if(f.includes('fijar brillo a'))state.light=num(arg(0,a))
  else if(f.includes('aumenta brillo de LED un'))state.light+=num(arg(0,a))
@@ -696,6 +716,7 @@ button.oncontextmenu=e=>{
    actions.replaceChildren()
    try{
      const robots=await loadProject(picker.files[0]);imported=robots[0]?.graph;stop();screen={labels:new Map()}
+     if(media)serviceStatus(root,screen.io)
      status.textContent='Simulación local del archivo seleccionado'
      for(const {graph,name,choices} of robots)for(const event of graph.events()){
        const action=document.createElement('button')
@@ -812,7 +833,7 @@ document.addEventListener('pointerup',e=>{
  const d=down;down=null
  if(!d||d.id!==e.pointerId||Math.hypot(e.clientX-d.x,e.clientY-d.y)>5)return
  if(receiver(document.elementFromPoint(e.clientX,e.clientY))?.hat!==d.hat)return
- if(!document.querySelector('.blocklyBlockCanvas [data-category^="cate_"],.blocklyBlockCanvas [data-category^="E_"]')&& ![...document.querySelectorAll('button')].some(b=>b.textContent.includes('En vivo')))return
+ if(!document.querySelector('.blocklyBlockCanvas [data-category^="cate_"],.blocklyBlockCanvas [data-category^="E_"]')&& !device())return
  imported=null
  if(d.error){stop();warn(d.error.message);return}
  if(d.rows)run("pantalla",()=>d.rows,()=>{},true)
@@ -833,7 +854,7 @@ function routes(){
  }
  return map
 }
-const tab=name=>[...document.querySelectorAll('button')].find(e=>e.textContent.trim()===name)?.click()
+const tab=name=>[...document.querySelectorAll('button')].find(e=>[name,({Objetos:'Sprites',Dispositivos:'Devices'})[name]].includes(e.textContent.trim()))?.click()
 const delay=()=>new Promise(r=>setTimeout(r,80))
 async function submit(input){
  if(!input||!input.value.trim())return

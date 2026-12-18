@@ -2,6 +2,15 @@
 
 [Download the current beta](https://github.com/andermont/mBot2-simulator-for-Chrome/raw/refs/heads/main/mBot2-Simulator.zip). Earlier versions used the name AulaBot.
 
+## 0.10.1 beta · 2026-12-18
+
+- Read English mBlock captions alongside Spanish ones, including differences in the order of language, servo and LED strip inputs. Keep user text and names intact.
+- Fix label and print sizes for “middle”, “super big”, “en el centro” and “muy grande”.
+- Bundle Spanish and English speech with SVOX Pico. Consecutive speech blocks wait for each phrase to finish. Stop cancels pending and playing speech. The voice files load locally without sending text to a speech provider.
+- Keep local system speech as a fallback and show the phrase if synthesis is unavailable.
+- Display the elapsed time for microphone capture and playback in the panel. Keep block timing unchanged.
+- Show when the microphone is waiting for permission and discard late permission grants after cancellation.
+
 ## 0.10.0 beta · 2026-12-18
 
 ### Added

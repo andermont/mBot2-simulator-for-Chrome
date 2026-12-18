@@ -1,7 +1,7 @@
-// Spanish SVG fallback for workspaces without a public Blockly API.
+// SVG fallback for workspaces without a public Blockly API.
 // Match the block's own caption only. Child text can be arbitrary user data.
 function schoolDirection(t){
- for(const [re,d] of [[/izquierda|←/,'left'],[/derecha|→/,'right'],[/centro/,'middle'],[/arriba|↑/,'up'],[/abajo|↓/,'down'],[/adelante/,'forward'],[/atrás/,'backward']])if(re.test(t))return d
+ for(const [re,d] of [[/izquierda|left|←/,'left'],[/derecha|right|→/,'right'],[/centro|middle/,'middle'],[/arriba|\bup\b|↑/,'up'],[/abajo|\bdown\b|↓/,'down'],[/adelante|forward/,'forward'],[/atrás|backward/,'backward']])if(re.test(t))return d
  return ''
 }
 function schoolHat(words){
@@ -52,8 +52,8 @@ function schoolVisual(g,own,values,reporter){
    if(t.includes('desviación'))return dev('get_off_track',{index:a})
    if(t.includes('detector')){
     const name=String(c).toLowerCase()
-    const value=['rojo','verde','azul','gris','luz'].findIndex(v=>name.includes(v))
-    return dev(t.includes('?')?'is_line_and_background':'get_rgb_gray_light',{inputMenu_2:a,index:b,inputMenu_3:value>=0?['red','green','blue','gray','light'][value]:name.includes('línea')?'line':name.includes('fondo')?'background':'target'})
+    const value=[/rojo|red|\br value/,/verde|green|\bg value/,/azul|blue|\bb value/,/gris|gr[ea]y/,/luz|light/].findIndex(re=>re.test(name))
+    return dev(t.includes('?')?'is_line_and_background':'get_rgb_gray_light',{inputMenu_2:a,index:b,inputMenu_3:value>=0?['red','green','blue','gray','light'][value]:/línea|^line$/.test(name)?'line':/fondo|background/.test(name)?'background':'target'})
    }
    const inputMenu_2=typeof values[1]==='string'?(values[1].match(/^\((\d+)\)/)?.[1]??b):b
    const cmd=t.includes('en estado')?(t.includes('l1')?'get_sta_with_inputMenu':'BLOCK_1618364921511'):(t.includes('0...3')?'BLOCK_1618397596925':'BLOCK_1618397679204')
@@ -127,7 +127,7 @@ function schoolVisual(g,own,values,reporter){
  if(t==='reiniciar cyberpi')return dev('restart')
  if(t==='insertar código')return dev('python_insert',{string_1:values[0]})
  if(t.startsWith('contar con'))return dev('control_for_new',{VARIABLE:own[1],start:a,end:b,step:c})
- if(/^(mostrar?|ocultar?|muestra) (variable|lista)/.test(t)){
+ if(/^(mostrar?|ocultar?|muestra) (?:la )?(variable|lista)/.test(t)){
   const list=t.includes('lista')
   return dev('data_'+(t.startsWith('ocult')?'hide':'show')+(list?'list':'variable'),{[list?'LIST':'VARIABLE']:own.at(-1)})
  }

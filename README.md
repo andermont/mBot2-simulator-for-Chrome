@@ -6,11 +6,11 @@
 
 Test your mBot2 programs in [mBlock](https://ide.mblock.cc/) without a physical robot. The simulator runs inside Chrome’s block editor. Watch the LEDs, display and movement as you change your program.
 
-**[Download mBot2 Simulator · beta 0.10.0](https://github.com/andermont/mBot2-simulator-for-Chrome/raw/refs/heads/main/mBot2-Simulator.zip)**
+**[Download mBot2 Simulator · beta 0.10.1](https://github.com/andermont/mBot2-simulator-for-Chrome/raw/refs/heads/main/mBot2-Simulator.zip)**
 
-**Use mBlock in Spanish** so the simulator can read the block labels. For AI, cloud and weather blocks, sign in and switch to **Cargar** mode.
+Use the mBlock editor in **English or Spanish**. For AI, cloud and weather blocks, sign in and switch to **Upload** mode (**Cargar** in Spanish). The simulator panel is in Spanish.
 
-This beta adds simulated speech, translation, weather, local messaging and audio recording. See the [changelog](CHANGELOG.md) for all changes.
+This beta adds offline Spanish and English voices, fixes label sizes and shows elapsed time during microphone recording and playback. See the [changelog](CHANGELOG.md) for all changes.
 
 ## Install in Chrome
 
@@ -18,18 +18,18 @@ This beta adds simulated speech, translation, weather, local messaging and audio
 2. Open `chrome://extensions` in Chrome.
 3. Enable **Developer mode** and click **Load unpacked**.
 4. Select the extracted folder containing `manifest.json`.
-5. Open or reload [mBlock](https://ide.mblock.cc/) and set the editor to Spanish.
+5. Open or reload [mBlock](https://ide.mblock.cc/) and select **Devices → mBot2** in **Blocks** view.
 
 ## Update
 
-**If the extension is already installed**, extract the ZIP into the same folder and replace the old files. Click **Reload** on the extension card in `chrome://extensions`. Save your work and reload mBlock. The robot should display **0.10.0**.
+**If the extension is already installed**, extract the ZIP into the same folder and replace the old files. Click **Reload** on the extension card in `chrome://extensions`. Save your work and reload mBlock. The robot should display **0.10.1**.
 
 ## Instalación en español
 
-1. [Descarga la beta 0.10.0](https://github.com/andermont/mBot2-simulator-for-Chrome/raw/refs/heads/main/mBot2-Simulator.zip) y descomprime el ZIP en una carpeta que quieras conservar.
+1. [Descarga la beta 0.10.1](https://github.com/andermont/mBot2-simulator-for-Chrome/raw/refs/heads/main/mBot2-Simulator.zip) y descomprime el ZIP en una carpeta que quieras conservar.
 2. Abre `chrome://extensions`, activa **Modo de desarrollador** y pulsa **Cargar descomprimida**.
 3. Selecciona la carpeta que contiene `manifest.json`.
-4. Abre o recarga [mBlock](https://ide.mblock.cc/) en español y selecciona **Dispositivos → mBot2** en la vista **Bloques**.
+4. Abre o recarga [mBlock](https://ide.mblock.cc/) en español o inglés y selecciona **Dispositivos → mBot2** en la vista **Bloques**.
 
 Para los bloques de IA, nube y clima, inicia sesión en mBlock y selecciona el modo **Cargar**.
 
@@ -37,7 +37,7 @@ Para los bloques de IA, nube y clima, inicia sesión en mBlock y selecciona el m
 
 ## Use
 
-In **Bloques**, select **Dispositivos → mBot2**. Click a yellow **al recibir** header, the green flag or a startup event. The red stop button cancels the simulation. The simulator can also read simple Panda questions followed by equality checks and broadcasts. It switches between **Objetos** and **Dispositivos** to read them. You can start without exporting a project or creating a variable named `Secuencia`.
+In **Blocks**, select **Devices → mBot2**. Click a yellow **when I receive** header, the green flag or a startup event. The red stop button cancels the simulation. The simulator can also read simple Panda questions followed by equality checks and broadcasts. It switches between **Sprites** and **Devices** to read them. You can start without exporting a project or creating a variable named `Secuencia`.
 
 Click the robot to fold it or drag it to move it. Right-click it to adjust distance, light, sound, line offset and buttons A/B. These inputs are manual. You can also open a local `.mblock` file from this menu to bypass visual parsing. An orange border signals an error. Expand the robot and hover over it to read the message.
 
@@ -50,7 +50,7 @@ Click the robot to fold it or drag it to move it. Right-click it to adjust dista
 
 ## Scope of the public beta
 
-The interpreter supports variables, lists, basic arithmetic and logic, branches, waits, loops, messages, brightness, RGB LEDs, multiple labels, color changes, clearing the display, frequency tones, movement, turns and some speed blocks. Multiple scripts can respond to the same message in parallel. Each new run resets state and cancels the previous run. Waits and loops have safety limits.
+The interpreter supports variables, lists, basic arithmetic and logic, branches, waits, loops, messages, brightness, RGB LEDs, multiple labels, color changes, clearing the display, frequency tones, movement, turns and some speed blocks. Multiple scripts can respond to the same message in parallel. Starting a new run cancels the previous one. Message handlers can reuse variables and lists. Waits and loops have safety limits.
 
 Motion uses 3 pixels per centimeter, a 6.5 cm wheel diameter and an estimated 12 cm wheel spacing. The viewport limits travel. The public beta does not model collisions, a track, physical sensor input, real network services or hardware-level concurrency. Field order and wording affect recognition. If a robot is connected, mBlock may send it instructions independently.
 
@@ -58,7 +58,9 @@ Motion uses 3 pixels per centimeter, a 6.5 cm wheel diameter and an estimated 12
 
 Right-click the robot and expand **Audio, red y datos simulados**. Set a speech transcript, a sample translation and weather readings in the panel. Wi-Fi and cloud messaging are simulated. Do not enter real passwords. To exchange messages across tabs, opt in on both tabs and use the same LAN channel.
 
-The browser synthesizes sounds. Recording captures programmed sounds by default. **Activar micro una vez** requests microphone access for the next recording. Recording stops when interrupted or when the time limit expires. **Apagar micro** stops capture. The simulator does not upload recordings.
+The **speak** block uses [bundled voices](extension/voice/NOTICE.txt) for Spanish (Spain) and English (US). Try “Hola, uno, dos, tres” and “Hello, one, two, three”. Automatic language selection can misread short phrases. Speech recognition uses the transcript you enter in the panel. It does not transcribe the microphone.
+
+Recording captures programmed sounds by default. **Activar micro una vez** requests microphone access for the next recording. Try **start recording → wait 8 seconds → stop recording → play recording until done**. The wait starts as soon as the recording begins. The maximum capture time is 30 seconds. **Apagar micro** stops capture. The simulator does not upload recordings.
 
 ## Development and testing
 
@@ -70,6 +72,6 @@ Run `node test/all.cjs` from the repository root. See the [comparison with beta 
 
 The adapter checks independently for a public workspace through `Blockly.getMainWorkspace` or `ScratchBlocks.getMainWorkspace` and for `app.workspace.onBroadcast`. These APIs may be unavailable to Chrome extensions. The adapter leaves editor functions intact and reads only the active workspace in the tab.
 
-Right-click the robot to inspect **Blockly disponible**, **Último** and **Mensajes API**. They indicate whether a block graph was received, how the last sequence was read and whether a message listener was registered. Blockly uses instruction IDs. Editor mode uses Spanish labels and simple Panda conditions.
+Right-click the robot to inspect **Blockly disponible**, **Último** and **Mensajes API**. They indicate whether a block graph was received, how the last sequence was read and whether a message listener was registered. Blockly uses instruction IDs. Editor mode uses English or Spanish labels and simple Panda conditions.
 
 Native parsing covers control flow, variables, basic operators, messages, labels, RGB LEDs and turns. Other blocks may fall back to visual parsing. The simulator uses its own interpreter and does not emulate firmware. Run `node test/api.cjs` to check the adapter with a mock API.

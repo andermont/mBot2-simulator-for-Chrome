@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<title>mBot2 Simulator · Audio checks</title>
+<style>body{font:16px/1.5 system-ui;color:#172840;max-width:680px;margin:6vh auto}button{background:#145ba4;color:white;border:0;border-radius:6px;padding:12px;margin:4px}pre{white-space:pre-wrap;background:#eef5fa;padding:18px}</style>
+<h1>Chrome audio checks</h1>
+<p>Speech uses local voices. The recorder test uses three generated tones. It does not open a microphone or save audio.</p>
+<p id="voices">Loading local voices…</p>
+<button id="native-es">System ES</button><button id="native-en">System EN</button>
+<br><button id="es">Speak Spanish</button><button id="en">Speak English</button>
+<button id="sequence">Speak both blocks</button>
+<button id="test">Test 3 seconds</button><button id="long">Test 8 seconds</button><button id="stop">Stop</button>
+<pre id="log" role="status">Ready</pre>
+
+<script>
+const log=(...args)=>document.getElementById('log').textContent+='\n'+args.join(' ')
+
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+let session=0
+async function setup(){
+ const {scripts,version,fixtures}=await (await fetch('suite.json')).json()
+ window.chrome??={}
+ window.chrome.runtime={getURL:name=>new URL(name,location.href).href,getManifest:()=>({version}),onMessage:{addListener(){}}}
+ for(const file of scripts)await new Promise((ok,fail)=>{
+  const s=document.createElement('script')
+  s.src=file;s.onload=ok;s.onerror=fail;document.body.append(s)
+ })
+ const local=()=>speechSynthesis.getVoices().filter(v=>v.localService)
+ const list=()=>document.getElementById('voices').textContent='Local voices: '+local().map(v=>v.name+' ('+v.lang+')'+(v.default?' *':'')).join(', ')
+ speechSynthesis.addEventListener('voiceschanged',list)
+ list()
+ const registration=await navigator.serviceWorker.register('./voice-test.js',{type:'module',scope:'./',updateViaCache:'none'})
+ const worker=registration.installing||registration.waiting||registration.active
+ if(worker.state!=='activated')await new Promise((ok,fail)=>{
+  worker.onstatechange=()=>{
+   if(worker.state==='activated')ok()
+   else if(worker.state==='redundant')fail(Error('Worker failed'))
+  }
+ })
+ chrome.runtime.sendMessage=data=>new Promise(resolve=>{
+  const channel=new MessageChannel()
+  channel.port1.onmessage=e=>{channel.port1.close();resolve(e.data)}
+  registration.active.postMessage(data,[channel.port2])
+ })
+ let peak=0,meter
+ const voice=serviceMedia(()=>{
+  const ac=new AudioContext(),create=ac.createGain.bind(ac)
+  ac.createGain=()=>{
+   const gain=create(),analyser=ac.createAnalyser()
+   gain.connect(analyser)
+   const data=new Float32Array(analyser.fftSize)
+   peak=0;clearInterval(meter)
+   meter=setInterval(()=>{
+    analyser.getFloatTimeDomainData(data)
+    for(const x of data)peak=Math.max(peak,Math.abs(x))
+   },25)
+   return gain
+  }
+  return ac
+ },(event,...args)=>{
+  if(event==='bundled speech ended'){clearInterval(meter);args.push('peak',peak.toFixed(3))}
+  log(event,...args)
+ })
+ document.getElementById('sequence').onclick=async()=>{
+  const row=(lang,text)=>({device:'speak_with_some_language_3',params:{language:lang,string_2:text}})
+  const t=performance.now()
+  await lab.run('voice',()=>[row('es','Hola, uno, dos, tres.'),row('en','Hello, one, two, three.')],
+    result=>log('Sequence',result,Math.round(performance.now()-t),'ms'))
+ }
+ for(const lang of ['es','en'])document.getElementById('native-'+lang).onclick=()=>{
+  const choices=local().filter(v=>serviceLanguage(v.lang)===lang)
+  if(!choices.length)return log('Missing local voice',lang)
+  for(const v of choices){
+   const u=new SpeechSynthesisUtterance(lang==='es'?'Hola, estoy probando el robot. Uno, dos, tres.':'Hello, this is a robot test. One, two, three.')
+   u.voice=v;u.lang=v.lang
+   const start=performance.now()
+   for(const kind of ['start','end','error','boundary'])u.addEventListener(kind,e=>{
+    if(kind!=='boundary'||e.charIndex===0)log(v.name,kind,Math.round(performance.now()-start),'ms',e.charIndex,e.elapsedTime,e.error||'')
+   })
+   speechSynthesis.speak(u)
+  }
+ }
+ for(const lang of ['es','en'])document.getElementById(lang).onclick=()=>{
+  const line=lang==='es'?'Hola. Uno, dos, tres.':'Hello. One, two, three.'
+  if(!voice.speak(line,lang,50,1))log('No local voice for',lang)
+ }
+ const stop=()=>{session++;clearInterval(meter);voice.clear();lab.stop();speechSynthesis.cancel();log('Stopped')}
+ document.getElementById('stop').onclick=stop
+ addEventListener('pagehide',stop)
+ for(const [id,seconds] of [['test',3],['long',8]]){
+  document.getElementById(id).onclick=async()=>{
+   stop()
+   const token=session
+   const active=()=>session===token
+   const buttons=document.querySelectorAll('#test,#long')
+   buttons.forEach(b=>b.disabled=true)
+   try{await roundTrip(seconds,fixtures,active)}
+   catch(e){log('FAIL',e.message)}
+   finally{buttons.forEach(b=>b.disabled=false)}
+  }
+ }
+ log('Ready to test')
+}
+async function roundTrip(seconds,fixtures,active){
+ const context=new AudioContext(),dest=context.createMediaStreamDestination()
+ const nativeAudio=window.Audio,seen=new Set(),freqs=[440,660,880]
+ const analyser=context.createAnalyser(),spectrum=new Float32Array(analyser.frequencyBinCount)
+ let timer,player,finished=false,stopAt,playingAt,firstToneAt
+ const stopCapture=lab.media.stopCapture
+ lab.media.stopCapture=()=>{
+  stopAt??=performance.now()
+  stopCapture()
+ }
+ try{
+  await context.resume()
+  let rows=[{device:'start_record',params:{}},{fields:['espera'],inputs:[seconds]},
+   {device:'stop_record',params:{}},{device:'play_record_until',params:{}}]
+  const idx=fixtures.indexOf(seconds===3?'mbot2-QA-C.mblock':'mbot2-QA-D.mblock')
+  if(idx>=0){
+   const [{graph}]=await loadProject(await (await fetch('proyecto-'+idx)).blob())
+   rows=graph.program(graph.events()[0])
+   log('Project',fixtures[idx])
+  }
+  if(!active())return
+  // Monitor the actual HTML audio element after decoding, before the device output.
+  window.Audio=function(url){
+   player=new nativeAudio(url)
+   player.addEventListener('playing',()=>{playingAt??=performance.now()},{once:true})
+   player.addEventListener('ended',()=>{finished=true})
+   context.createMediaElementSource(player).connect(analyser)
+   analyser.connect(context.destination)
+   timer=setInterval(()=>{
+    analyser.getFloatFrequencyData(spectrum)
+    const peak=Math.max(...spectrum)
+    if(peak < -60)return
+    const hz=spectrum.indexOf(peak)*context.sampleRate/analyser.fftSize
+    for(const f of freqs)if(Math.abs(hz-f)<35){
+     firstToneAt??=performance.now()
+     seen.add(f)
+    }
+   },20)
+   return player
+  }
+  if(!lab.root.querySelector('dialog'))lab.button.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}))
+  const clock=lab.root.querySelector('[data-mic-clock]')
+  const phases=new Set()
+  const checkClock=()=>{
+   if(!clock?.hidden){
+    if(clock.textContent.includes('Grabando'))phases.add('recording')
+    if(clock.textContent.includes('Reproduciendo'))phases.add('playing')
+    if(clock.textContent.includes('Micro apagado'))phases.add('stopped')
+   }
+  }
+  await lab.media.arm(()=>dest.stream)
+  const start=context.currentTime
+  for(const [i,t] of [.15,seconds/2,seconds-.40].entries()){
+   const osc=context.createOscillator(),gain=context.createGain()
+   osc.frequency.value=freqs[i];gain.gain.value=.08
+   osc.connect(gain);gain.connect(dest)
+   osc.start(start+t);osc.stop(start+t+.30)
+  }
+  log('Recording',seconds,'seconds')
+  await lab.interpret(rows,checkClock,async ms=>{checkClock();await wait(ms)},active,()=>[])
+  if(!active()){log('Stopped');return}
+  const track=dest.stream.getAudioTracks()[0]
+  checkClock()
+  log('Capture',lab.media.progress()?.seconds.toFixed(2),'s · timer', [...phases].join(', '))
+  if(phases.size!==3)throw Error('Missing capture or playback indicator')
+  log('Track',track.readyState,'· played',player?.currentTime.toFixed(2),'s · tones (Hz)',[...seen].join(', '))
+  if(track.readyState!=='ended'||!finished||seen.size!==3||Math.abs(player.currentTime-seconds)>.25)throw Error('Incomplete recording or playback')
+  if(stopAt==null||playingAt==null||firstToneAt==null)throw Error('Missing playback timestamps')
+  log('Stop to playing',Math.round(playingAt-stopAt),'ms · first tone',Math.round(firstToneAt-stopAt),'ms (includes 150 ms of initial silence)')
+  log('PASS',seconds,'seconds')
+ }finally{
+  lab.media.stopCapture=stopCapture
+  clearInterval(timer);window.Audio=nativeAudio;lab.media.clear();lab.root.querySelector('dialog')?.remove()
+  dest.stream.getTracks().forEach(t=>t.stop())
+  await context.close()
+ }
+}
+setup().catch(e=>log('FAIL',e.message))
+</script></html>

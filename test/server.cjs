@@ -1,6 +1,6 @@
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path')
 const root=path.join(__dirname,'..','extension')
-const files=['icons.html','index.html','catalog.json','cases.js','page.js','educationCases.js','examples.json','services.json','services.test.js']
+const files=['voice-host.js','media.html','icons.html','index.html','catalog.json','cases.js','page.js','educationCases.js','examples.json','services.json','services.test.js']
 const manifest=require('../extension/manifest.json')
 const scripts=manifest.content_scripts.flatMap(s=>s.js)
 const fixtures=process.argv.slice(2).map(p=>path.resolve(p)).filter(p=>p.endsWith('.mblock')&&fs.statSync(p).isFile())
@@ -13,9 +13,20 @@ const server=http.createServer((req,res)=>{
  if(name==='suite.json'){kind='application/json';body=JSON.stringify({scripts,version:manifest.version,fixtures:fixtures.map(p=>path.basename(p))})}
  else if(/^proyecto-[0-9]+$/.test(name)&&fixtures[+name.slice(9)]){kind='application/octet-stream';body=fs.readFileSync(fixtures[+name.slice(9)])}
  else if(name==='icon128.png'||Object.values(manifest.icons).includes(name)){kind='image/png';body=fs.readFileSync(path.join(root,name))}
+ else if(name==='voice-test.js'){
+  body="import './voice-host.js'\nimport './worker.js'\n"
+  res.setHeader('Content-Security-Policy',manifest.content_security_policy.extension_pages)
+ }
+ else if(['worker.js','panel.js','voice/engine.mjs','voice/svoxpico.mjs'].includes(name)){
+  body=fs.readFileSync(path.join(root,name))
+ }
+ else if(/^voice\/(svoxpico\.wasm|(?:es-ES_(?:ta|zl0_sg)|en-US_(?:ta|lh0_sg))\.bin)$/.test(name)){
+  body=fs.readFileSync(path.join(root,name))
+  kind=name.endsWith('.wasm')?'application/wasm':'application/octet-stream'
+ }
  else if(files.includes(name)||scripts.includes(name)||name==='robot.svg'){
  body=fs.readFileSync(path.join(files.includes(name)?__dirname:root,name),'utf8')
- if(name==='simulator.js')body=body.replace('capture();setInterval','window.lab={root,host,button,interpret,read,paint,stop,run,sensors,expression,warning};capture();setInterval')
+ if(name==='simulator.js')body=body.replace('capture();setInterval','window.lab={root,host,button,interpret,read,paint,stop,run,sensors,expression,warning,words,device,media};capture();setInterval')
  if(name.endsWith('.html'))kind='text/html'
  if(name.endsWith('.json'))kind='application/json'
  if(name.endsWith('.svg'))kind='image/svg+xml'

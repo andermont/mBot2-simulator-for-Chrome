@@ -29,6 +29,16 @@ function serviceLanguage(value){
  const k=serviceKey(value).replace(/^\(\d+\)\s*/,'').split(/[-_]/)[0]
  return ({chinese:'zh',chino:'zh',mandarin:'zh',english:'en','inglés':'en',spanish:'es','español':'es',french:'fr','francés':'fr','automático':'auto'})[k]||k
 }
+function speechLanguage(text,lang){
+ if(lang!=='auto')return lang
+ if(/[áéíóúñü¿¡]|\b(hola|mundo|uno|dos|tres|soy|estoy|voz|gracias|buenos|días|prueba|derecha|izquierda)\b/i.test(text))return 'es'
+ if(/\b(hello|hi|world|one|two|three|good|morning|thanks|test|voice|right|left|the)\b/i.test(text))return 'en'
+ if(typeof document!=='undefined'){
+  const mode=[...document.querySelectorAll('button')].map(b=>b.textContent).find(t=>/En vivo|\bLive\b|UploadLive/i.test(t))
+  if(mode)return /En vivo/i.test(mode)?'es':'en'
+ }
+ return typeof navigator!=='undefined'&&/^en/i.test(navigator.language)?'en':'es'
+}
 function localTranslation(text,language,s){
  const key=serviceKey(text),lang=serviceLanguage(language)
  if(!key)return ''
@@ -98,23 +108,48 @@ function serviceScore(id,p,rate){
 }
 
 // Audio resources stay outside the serializable VM and are released on cancellation.
-function serviceMedia(contextFactory){
- let ac,voice,rec,armed,armTimer,recorded,playback
+function serviceMedia(contextFactory,observer=()=>{}){
+ let requestId=0,notifyMic=()=>{},refreshMic=()=>{}
+ function micStatus(label,disabled=false){
+  refreshMic=()=>notifyMic(label,disabled)
+  refreshMic()
+ }
+ const ready='Activar micro una vez (máx. 30 s)'
+ if(typeof speechSynthesis!=='undefined')speechSynthesis.getVoices()
+ let ac,voice,rec,armed,armTimer,recorded,playback,captureTimer
+ let startedAt=0,captured=0,updateProgress=()=>{}
+ const now=()=>typeof performance==='undefined'?Date.now():performance.now()
+ function progress(){
+  if(rec)return {phase:'recording',seconds:(now()-startedAt)/1000}
+  if(playback)return {phase:'playing',seconds:playback.currentTime}
+  return captured?{phase:'stopped',seconds:captured}:null
+ }
  const playing=new Set()
- let master
- const disarm=()=>{if(armTimer)clearTimeout(armTimer);armed?.getTracks().forEach(t=>t.stop());armed=null}
+ let master,speechJob
+ const disarm=()=>{
+  requestId++
+  if(armTimer)clearTimeout(armTimer)
+  armed?.getTracks().forEach(t=>t.stop())
+  armed=null
+  micStatus(ready)
+ }
  function stopSound(){
+  speechJob?.finish()
   for(const node of playing){try{node.stop();node.disconnect()}catch{}}
   playing.clear()
   master?.disconnect?.();master=null
   if(voice){speechSynthesis.cancel();voice=null}
-  if(playback){playback.pause();URL.revokeObjectURL(playback.src);playback=null}
+  if(playback){playback.pause();URL.revokeObjectURL(playback.src);playback=null;updateProgress()}
  }
  function stopCapture(){
   if(!rec)return
   const old=rec;rec=null
+  clearTimeout(captureTimer)
+  captured=(now()-startedAt)/1000
+  updateProgress()
   if(old.state!=='inactive')old.stop()
   old.stream.getTracks().forEach(t=>t.stop())
+  micStatus(ready)
  }
  function play(score,volume){
   stopSound()
@@ -143,39 +178,121 @@ function serviceMedia(contextFactory){
    osc.start(from);osc.stop(to)
   }
  }
- function speak(text,lang,volume,rate){
+ function speak(text,lang,volume,rate,onFailure){
   stopSound()
+  lang=speechLanguage(text,lang)
+  if(!['es','en'].includes(lang)||typeof chrome==='undefined'||!chrome.runtime?.sendMessage||
+     (!contextFactory&&typeof AudioContext==='undefined'))return nativeSpeech(text,lang,volume,rate,onFailure)
+  if(!text.trim()||!volume)return true
+  let resolve
+  const done=new Promise(r=>resolve=r)
+  const job=speechJob={done,finish(){
+   if(speechJob!==job)return
+   speechJob=null
+   clearTimeout(job.timer)
+   if(job.source){
+    job.source.onended=null
+    try{job.source.stop()}catch{}
+    job.source.disconnect()
+    job.gain?.disconnect()
+    if(master===job.gain)master=null
+   }
+   resolve()
+  }}
+  function fail(){
+   if(speechJob!==job)return
+   job.finish()
+   observer('bundled speech unavailable',lang)
+   if(!nativeSpeech(text,lang,volume,rate,onFailure))onFailure?.()
+  }
+  job.timer=setTimeout(fail,6000)
+  async function start(){
+   ac??=contextFactory?contextFactory():new AudioContext()
+   const [result]=await Promise.all([
+    chrome.runtime.sendMessage({type:'mbot2-speech',lang,text}),
+    ac.resume()
+   ])
+   if(speechJob!==job)return
+   if(!result?.pcm)throw Error('Missing local speech')
+   const raw=atob(result.pcm),bytes=new Uint8Array(raw.length)
+   for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
+   const samples=new Int16Array(bytes.buffer)
+   const buffer=ac.createBuffer(1,samples.length,16000),data=buffer.getChannelData(0)
+   for(let i=0;i<samples.length;i++)data[i]=samples[i]/32768
+   const source=job.source=ac.createBufferSource()
+   const gain=master=job.gain=ac.createGain()
+   source.buffer=buffer
+   source.playbackRate.value=rate
+   gain.gain.value=volume/100
+   source.connect(gain);gain.connect(ac.destination)
+   source.onended=()=>{
+    if(speechJob!==job)return
+    observer('bundled speech ended',lang)
+    job.finish()
+   }
+   clearTimeout(job.timer)
+   job.timer=setTimeout(fail,buffer.duration*1000/rate+3000)
+   source.start()
+   observer('bundled speech started',lang,buffer.duration)
+  }
+  start().catch(fail)
+  return true
+ }
+ function nativeSpeech(text,lang,volume,rate,onFailure){
   if(typeof speechSynthesis==='undefined'||typeof SpeechSynthesisUtterance==='undefined')return false
   const local=speechSynthesis.getVoices().filter(v=>v.localService)
-  const match=local.find(v=>serviceLanguage(v.lang)===lang)||(lang==='auto'?local[0]:null)
+  const match=local.find(v=>serviceLanguage(v.lang)===lang)
   if(!match)return false
   const line=voice=new SpeechSynthesisUtterance(text)
   line.voice=match;line.lang=match.lang;line.volume=volume/100;line.rate=rate
-  line.onend=line.onerror=()=>{if(voice===line)voice=null}
+  let started=false
+  line.onstart=()=>{started=true;observer('speech started',match.lang)}
+  line.onend=line.onerror=e=>{
+   if(voice!==line)return
+   voice=null
+   if(!started||e.type==='error')onFailure?.()
+   observer(e.type==='error'?'speech error':started?'speech ended':'speech ended without start',e.error||match.lang)
+  }
   speechSynthesis.speak(line)
   return true
  }
- async function arm(){
+ async function arm(source=()=>navigator.mediaDevices.getUserMedia({audio:true})){
   disarm()
-  if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined')throw Error('Micrófono no disponible')
-  armed=await navigator.mediaDevices.getUserMedia({audio:true})
-  armTimer=setTimeout(disarm,30000)
+  const id=requestId
+  micStatus('Esperando permiso de Chrome…',true)
+  try{
+   if(typeof MediaRecorder==='undefined')throw Error('Micrófono no disponible')
+   const stream=await source()
+   if(id!==requestId){stream.getTracks().forEach(t=>t.stop());return false}
+   armed=stream
+   micStatus('Micro disponible para la siguiente grabación',true)
+   armTimer=setTimeout(disarm,30000)
+   return true
+  }catch(err){
+   if(id===requestId)micStatus('Sin acceso al micro · reintentar')
+   throw err
+  }
  }
  function begin(){
-  stopCapture();recorded=null
+  stopCapture();recorded=null;captured=0;updateProgress()
   if(!armed)return false
   const stream=armed;armed=null;if(armTimer)clearTimeout(armTimer)
   try{
    const capture=rec=new MediaRecorder(stream),chunks=[]
    recorded=new Promise(resolve=>{
     capture.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
-    capture.onerror=()=>{stream.getTracks().forEach(t=>t.stop());resolve(null)}
+    capture.onerror=()=>{
+     if(rec===capture){rec=null;clearTimeout(captureTimer);micStatus(ready);updateProgress()}
+     stream.getTracks().forEach(t=>t.stop());resolve(null)
+    }
     capture.onstop=()=>resolve(chunks.length?new Blob(chunks,{type:capture.mimeType}):null)
    })
    capture.start()
-   setTimeout(()=>{if(rec===capture)stopCapture()},30000)
+   startedAt=now();updateProgress()
+   micStatus('Grabando con el micrófono…',true)
+   captureTimer=setTimeout(()=>{if(rec===capture)stopCapture()},30000)
    return true
-  }catch(e){stream.getTracks().forEach(t=>t.stop());throw e}
+  }catch(e){rec=null;micStatus(ready);stream.getTracks().forEach(t=>t.stop());throw e}
  }
  async function replay(rate,volume,active){
   const blob=await recorded
@@ -184,14 +301,17 @@ function serviceMedia(contextFactory){
   stopSound()
   const obj=playback=new Audio(URL.createObjectURL(blob))
   obj.volume=volume/100;obj.playbackRate=rate
-  obj.onended=obj.onerror=()=>{URL.revokeObjectURL(obj.src);if(playback===obj)playback=null}
-  try{await obj.play()}catch(e){obj.onerror();throw e}
+  obj.onended=obj.onerror=e=>{
+   observer(e?.type==='ended'?'playback ended':'playback error',blob.size)
+   URL.revokeObjectURL(obj.src);if(playback===obj){playback=null;updateProgress()}
+  }
+  try{await obj.play();if(playback===obj)updateProgress()}catch(e){obj.onerror();throw e}
  }
  function adjust(value){
   if(master)master.gain.value=value/100
   if(playback)playback.volume=value/100
  }
- return {arm,begin,replay,stopCapture,play,speak,stopSound,adjust,disarm,playing:()=>!!playback,clear:()=>{stopSound();stopCapture();recorded=null;disarm()}}
+ return {speechDone:()=>speechJob?.done,progress,onProgress:fn=>{updateProgress=fn},onMicChange:fn=>{notifyMic=fn;refreshMic()},arm,begin,replay,stopCapture,play,speak,stopSound,adjust,disarm,playing:()=>!!playback,clear:()=>{stopSound();stopCapture();recorded=null;captured=0;updateProgress();disarm()}}
 }
 
 function serviceRuntime(state,screen,s,media){
@@ -300,13 +420,18 @@ function serviceRuntime(state,screen,s,media){
    case 'speak_with_some_language_3':{
     const text=String(p.string_2??p.string_1??p.text??Object.values(p)[0]??'').slice(0,512)
     const lang=serviceLanguage(p.language??p.fieldMenu_1??p.fieldMenu_2??Object.values(p)[1]??'auto')
-    const spoken=media.speak(text,lang,io.volume,rate)
-    io.utterance={text,lang,spoken}
-    if(!spoken){
-     const key='@voz'
+    const key='@voz',line=io.utterance={text,lang,spoken:false}
+    state.labels.delete(key)
+    const fallback=()=>{
+     if(!active()||io.utterance!==line)return
+     line.spoken=false
      state.labels.set(key,{id:key,text:text.slice(0,22),color:'#ffffff',x:2,y:109,size:12})
+     render()
     }
-    render();break
+    line.spoken=media.speak(text,lang,io.volume,rate,fallback)
+    if(!line.spoken)fallback()
+    else{render();await media.speechDone?.()}
+    break
    }
    case 'speech_recognition_with_time_3':
     io.speech=''
@@ -320,6 +445,24 @@ function serviceRuntime(state,screen,s,media){
 }
 
 function servicePanel(box,s,media){
+ // The settings dialog can cover the robot, so keep the live timer by the controls.
+ const clock=document.createElement('div')
+ clock.dataset.micClock=''
+ clock.style.cssText='position:sticky;top:0;padding:7px 10px;border-radius:6px;color:white;font-variant-numeric:tabular-nums;z-index:1'
+ box.prepend(clock)
+ let tick
+ function refresh(){
+  clearTimeout(tick)
+  const p=media.progress()
+  clock.hidden=!p
+  if(!p)return
+  const label={recording:'● Grabando con el micro',playing:'▶ Reproduciendo',stopped:'Micro apagado · Captura'}
+  clock.textContent=label[p.phase]+' · '+p.seconds.toFixed(1).replace('.',',')+' s'
+  clock.style.background=p.phase==='recording'?'#a82f42':'#215079'
+  if(p.phase!=='stopped')tick=setTimeout(()=>{if(clock.isConnected)refresh()},100)
+ }
+ media.onProgress(refresh)
+ refresh()
  const more=document.createElement('details'),title=document.createElement('summary')
  title.textContent='Audio, red y datos simulados';title.style.cursor='pointer'
  const status=document.createElement('pre');status.dataset.services=''
@@ -332,20 +475,16 @@ function servicePanel(box,s,media){
  const mic=document.createElement('button')
  mic.textContent='Activar micro una vez (máx. 30 s)'
  mic.style.cssText='background:#215079;border-radius:6px;padding:8px;color:white;height:auto;cursor:pointer'
+ media.onMicChange((label,disabled)=>{mic.disabled=disabled;mic.textContent=label})
  mic.onclick=async e=>{
   if(!e.isTrusted)return
-  mic.disabled=true
-  try{
-   await media.arm()
-   mic.textContent='Micro disponible para la siguiente grabación'
-   setTimeout(()=>{mic.disabled=false;mic.textContent='Activar micro una vez (máx. 30 s)'},30000)
-  }catch{mic.disabled=false;mic.textContent='Sin acceso al micro · reintentar'}
+  try{await media.arm()}catch{/* The button shows the current permission state. */}
  }
  more.append(mic)
  const cancel=document.createElement('button')
  cancel.textContent='Apagar micro'
  cancel.style.cssText='height:auto;padding:6px;color:white;cursor:pointer'
- cancel.onclick=()=>{media.disarm();media.stopCapture();mic.disabled=false;mic.textContent='Activar micro una vez (máx. 30 s)'}
+ cancel.onclick=()=>{media.disarm();media.stopCapture()}
  more.append(cancel)
  function input(k,label,defaultValue,type='number'){
   const l=document.createElement('label'),el=document.createElement('input')
@@ -373,8 +512,8 @@ function serviceStatus(root,io){
  if(!out?.isConnected)return
  out.textContent=io?['Volumen '+io.volume+' % · Velocidad '+io.speed+' %','Wi-Fi virtual '+(io.connected?'conectado':'desconectado')+' · LAN '+io.channel,
  io.lastMessage?'Último mensaje · '+io.lastMessage.name+' '+io.lastMessage.value:'',
- io.speech?'Entrada · '+io.speech:'',io.utterance?'Voz · '+io.utterance.text:'',
- io.recording?'Grabando':io.clip?'Grabación disponible':''].filter(Boolean).join('\n'):'Ejecuta un bloque para ver las lecturas.'
+ io.speech?'Entrada · '+io.speech:'',io.utterance?(io.utterance.spoken?'Voz · ':'Voz local no disponible · Texto · ')+io.utterance.text:'',
+ io.recording?(io.recording.live?'':'Grabando sonidos del programa'):io.clip?(io.clip.live?'Grabación del micro disponible':'Grabación simulada disponible'):''].filter(Boolean).join('\n'):'Ejecuta un bloque para ver las lecturas.'
 }
 
 function serviceVisual(own,values,reporter){
@@ -394,7 +533,7 @@ function serviceVisual(own,values,reporter){
   if(t.endsWith('de fecha y hora'))return row('cloud_read_data',{fieldMenu_1:own[0]})
   if(t.includes('del sol'))return row('get_sun_time_from_internet',{type:own[0],location:own[2],unit:own[3]})
   if(t.includes('calidad del aire'))return row('get_air_quality_from_internet',{location:own[1],metric:own.at(-1)})
-  if(/temperatura|humedad|tiempo atmosférico|clima/.test(t))return row('get_weather_from_internet',{type:own[0],location:own[1]})
+  if(/temperatura|humedad|tiempo atmosférico|clima|temperature|humidity|weather/.test(t))return row('get_weather_from_internet',{type:own[0],location:own[1]})
   return
  }
  if(t==='toca hasta que termine'||t==='toca')return row(t==='toca'?'play_audio_3':'play_audio_until_3',{file_name:a})

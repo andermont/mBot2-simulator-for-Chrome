@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "mBot2 Simulator",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "content_scripts": [
     {
       "matches": [
@@ -21,6 +21,7 @@
         "education.js",
         "sounds.js",
         "services.js",
+        "english.js",
         "visual.js",
         "graph.js",
         "project.js",
@@ -29,6 +30,9 @@
       "run_at": "document_idle"
     }
   ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
   "action": {
     "default_title": "Mostrar mBot2 Simulator",
     "default_icon": {
@@ -39,7 +43,8 @@
     }
   },
   "background": {
-    "service_worker": "panel.js"
+    "service_worker": "worker.js",
+    "type": "module"
   },
   "icons": {
     "16": "icon16.png",
@@ -58,5 +63,5 @@
       ]
     }
   ],
-  "description": "Simulador de mBot2 para Chrome."
+  "description": "Simulate mBot2 programs in the English or Spanish mBlock editor, with offline speech in both languages."
 }

@@ -33,18 +33,53 @@ async function recording(){
   start(){this.state='recording'}
   stop(){this.state='inactive';this.ondataavailable({data:new Blob(['mock'])});this.onstop();ended++}
  }
- const mediaCtx=vm.createContext({Blob,registerSchool(){},MediaRecorder:Recorder,
+ let clock=0
+ const mediaCtx=vm.createContext({Blob,performance:{now:()=>clock},registerSchool(){},MediaRecorder:Recorder,
   navigator:{mediaDevices:{async getUserMedia(){requested++;return mock}}},
   setTimeout:(f,n)=>{tasks.set(f,n);return f},clearTimeout:f=>tasks.delete(f)})
  vm.runInContext(source('services.js'),mediaCtx)
  const media=mediaCtx.serviceMedia()
  assert.equal(media.begin(),false);assert.equal(requested,0)
  await media.arm();assert.equal(media.begin(),true)
+ clock=1250
+ assert.equal(media.progress().phase,'recording')
+ assert.equal(media.progress().seconds,1.25)
+ clock=3000
  media.stopCapture();assert.equal(stopped,1);assert.equal(ended,1)
+ assert.equal(media.progress().phase,'stopped')
+ assert.equal(media.progress().seconds,3)
+ assert.equal(tasks.size,0)
  assert.equal(media.begin(),false)
+ assert.equal(media.progress(),null)
  await media.arm();for(const f of [...tasks.keys()])f()
  assert.equal(stopped,2);assert.equal(media.begin(),false)
  await media.arm();assert.equal(media.begin(),true);media.clear();assert.equal(stopped,3)
+ let accept
+ const delayed=media.arm(()=>new Promise(resolve=>{accept=resolve}))
+ media.disarm()
+ accept(mock)
+ assert.equal(await delayed,false)
+ assert.equal(stopped,4)
+ assert.equal(media.begin(),false)
+}
+function speech(){
+ let line,failed=0
+ const log=[]
+ const speechSynthesis={getVoices:()=>[{lang:'es-ES',localService:true},{lang:'en-US',localService:false}],speak:v=>{line=v},cancel(){}}
+ const t=vm.createContext({registerSchool(){},speechSynthesis,SpeechSynthesisUtterance:class{}})
+ vm.runInContext(source('services.js'),t)
+ const player=t.serviceMedia(undefined,event=>log.push(event))
+ const say=()=>player.speak('hola','es',50,1,()=>failed++)
+ assert.equal(player.speak('hello','en',50,1),false)
+ assert.equal(say(),true)
+ line.onstart();line.onend({type:'end'})
+ assert.equal(failed,0)
+ say();line.onend({type:'end'})
+ say();line.onerror({type:'error'})
+ assert.equal(failed,2)
+ say();player.stopSound();line.onerror({type:'error'})
+ assert.equal(failed,2)
+ assert.deepEqual(log,['speech started','speech ended','speech ended without start','speech error'])
 }
 async function interrupt(){
  const screen={labels:new Map()},states=[]
@@ -106,7 +141,7 @@ async function rawExport(file){
  console.log(total+' raw blocks from mBlock')
 }
 ;(async()=>{
- router();limits();await interrupt();await recording()
+ router();limits();speech();await interrupt();await recording()
  if(process.argv[2])await rawExport(process.argv[2])
  console.log('Passed · tab isolation, limits, UTC, recording and cancellation')
 })().catch(err=>{console.error(err);process.exitCode=1})

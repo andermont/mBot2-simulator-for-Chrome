@@ -6,9 +6,9 @@
 
 Prueba tus programas de mBot2 en [mBlock](https://ide.mblock.cc/) sin conectar un robot. El simulador aparece en el propio editor de Chrome. Puedes ver los LED, la pantalla y los movimientos mientras cambias los bloques.
 
-**[Descargar mBot2 Simulator · beta 0.10.0](https://github.com/andermont/mBot2-simulator-for-Chrome/raw/refs/heads/main/mBot2-Simulator.zip)**
+**[Descargar mBot2 Simulator · beta 0.10.1](https://github.com/andermont/mBot2-simulator-for-Chrome/raw/refs/heads/main/mBot2-Simulator.zip)**
 
-Esta beta añade voz, traducción, datos meteorológicos y mensajes simulados, además de grabación de audio. Para los bloques de IA, nube y clima, inicia sesión en mBlock y selecciona el modo **Cargar**.
+Esta beta permite usar mBlock en español o inglés, añade voces sin conexión en ambos idiomas, corrige los tamaños de las etiquetas y muestra el tiempo de grabación y reproducción. Para los bloques de IA, nube y clima, inicia sesión en mBlock y selecciona el modo **Cargar**.
 
 ## Instalación en Chrome
 
@@ -16,11 +16,11 @@ Esta beta añade voz, traducción, datos meteorológicos y mensajes simulados, a
 2. Escribe `chrome://extensions` en la barra de direcciones de Chrome.
 3. Activa **Modo de desarrollador** y pulsa **Cargar descomprimida**.
 4. Selecciona la carpeta que contiene `manifest.json`.
-5. Abre o recarga [mBlock](https://ide.mblock.cc/) y usa el editor en español.
+5. Abre o recarga [mBlock](https://ide.mblock.cc/) y usa el editor en español o inglés. El panel del simulador está en español.
 
 ## Actualizar
 
-**Si ya lo tienes instalado**, descomprime el ZIP en la carpeta que cargaste en Chrome y sustituye los archivos. Pulsa Recargar en la ficha de la extensión en `chrome://extensions`. Guarda tu ejercicio y recarga la pestaña de mBlock. El robot debe mostrar la versión **0.10.0**.
+**Si ya lo tienes instalado**, descomprime el ZIP en la carpeta que cargaste en Chrome y sustituye los archivos. Pulsa Recargar en la ficha de la extensión en `chrome://extensions`. Guarda tu ejercicio y recarga la pestaña de mBlock. El robot debe mostrar la versión **0.10.1**.
 
 ## Uso
 
@@ -37,7 +37,7 @@ Pulsa el robot para plegarlo o arrástralo para moverlo. Con clic derecho se abr
 
 ## Alcance
 
-El intérprete procesa variables, listas, operaciones aritméticas y lógicas básicas, si/si no, esperas, repeticiones, por siempre, hasta que, mensajes, brillo, LED RGB, varias etiquetas y cambios de color, borrado de pantalla, tonos por frecuencia, avance, retroceso, giro y algunos bloques de velocidad. Se pueden simular varios programas asociados al mismo mensaje en paralelo. Cada ejecución nueva reinicia el estado y cancela la anterior. Los bucles y esperas tienen límites de protección.
+El intérprete procesa variables, listas, operaciones aritméticas y lógicas básicas, si/si no, esperas, repeticiones, por siempre, hasta que, mensajes, brillo, LED RGB, varias etiquetas y cambios de color, borrado de pantalla, tonos por frecuencia, avance, retroceso, giro y algunos bloques de velocidad. Se pueden simular varios programas asociados al mismo mensaje en paralelo. Cada ejecución nueva cancela la anterior. Los programas que reciben mensajes pueden conservar variables y listas. Los bucles y esperas tienen límites de protección.
 
 La representación es aproximada. Se usan 3 píxeles por cm, rueda de 6,5 cm y separación estimada de 12 cm para velocidades diferenciales. El recorrido visible está limitado por la ventana. No hay colisiones, pista, lectura física de sensores, conexión a servicios reales de red ni ejecución simultánea equivalente al robot. El texto y el orden visual de los campos afectan al reconocimiento. No se garantiza compatibilidad con todas las variantes. Si hay un robot conectado, mBlock podría enviarle instrucciones independientemente de la simulación.
 
@@ -45,7 +45,9 @@ La representación es aproximada. Se usan 3 píxeles por cm, rueda de 6,5 cm y s
 
 Haz clic derecho en el robot y abre **Audio, red y datos simulados**. Puedes configurar una frase, una traducción de ejemplo y datos meteorológicos. Wi-Fi y nube son virtuales. No introduzcas contraseñas reales. Para intercambiar mensajes entre pestañas, activa la opción en ambas y usa el mismo canal para LAN.
 
-El navegador sintetiza los sonidos. Por defecto se graban los sonidos del programa. **Activar micro una vez** pide acceso al micrófono para la siguiente grabación. La captura termina al detenerla o alcanzar el límite. Puedes interrumpirla con **Apagar micro**. El simulador no envía grabaciones a servidores.
+El bloque **di** usa [voces incluidas en la extensión](extension/voice/NOTICE.txt) para español de España e inglés de Estados Unidos. Prueba «Hola, uno, dos, tres» y «Hello, one, two, three». El modo automático puede equivocarse con frases cortas. El reconocimiento de voz usa la frase que escribas en el panel. No transcribe lo que dices por el micrófono.
+
+Por defecto se graban los sonidos del programa. **Activar micro una vez** pide acceso al micrófono para la siguiente grabación. Prueba **iniciar grabación → esperar 8 segundos → detener grabación → reproducir grabación hasta que termine**. Los 8 segundos cuentan desde que empieza la grabación. El límite es de 30 segundos. Puedes interrumpirla con **Apagar micro**. El simulador no envía grabaciones a servidores.
 
 ## Desarrollo y pruebas
 
@@ -57,6 +59,6 @@ Ejecuta `node test/all.cjs` desde la carpeta del proyecto. Consulta la [comparat
 
 El adaptador comprueba si el editor ofrece públicamente Blockly.getMainWorkspace o ScratchBlocks.getMainWorkspace y app.workspace.onBroadcast. Son capacidades independientes. La API de Makeblock se documenta para sus extensiones nativas, por lo que su disponibilidad en la web desde Chrome no está garantizada. No se modifican las funciones internas del editor.
 
-Con clic derecho, Blockly disponible indica que se ha recibido un grafo. Último indica cómo se tradujo la última secuencia. Blockly usa identificadores de instrucción, Editor usa etiquetas visibles en español. Mensajes API indica que se pudo registrar el receptor. En los demás casos se interpretan las condiciones sencillas del Panda. El adaptador solo consulta el espacio activo de la pestaña y no envía datos a servidores.
+Con clic derecho, Blockly disponible indica que se ha recibido un grafo. Último indica cómo se tradujo la última secuencia. Blockly usa identificadores de instrucción, Editor usa etiquetas visibles en español o inglés. Mensajes API indica que se pudo registrar el receptor. En los demás casos se interpretan las condiciones sencillas del Panda. El adaptador solo consulta el espacio activo de la pestaña y no envía datos a servidores.
 
 Las operaciones nativas admitidas incluyen control, variables, operadores básicos, mensajes, etiquetas, LED RGB y giro. Para otros bloques se intenta la lectura del editor. mBot2 Simulator sigue ejecutando su propio intérprete. No emula el firmware. Ejecuta `node test/api.cjs` para probar la integración con una API simulada.

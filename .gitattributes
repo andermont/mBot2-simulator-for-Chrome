@@ -1,0 +1,10 @@
+extension/*.js text eol=lf
+extension/manifest.json text eol=lf
+extension/robot.svg text eol=lf
+extension/voice/*.bin binary
+extension/voice/*.wasm binary
+extension/voice/svoxpico.mjs -text -whitespace linguist-vendored
+extension/voice/engine.mjs text eol=lf
+extension/voice/LICENSE -text
+extension/voice/NOTICE.txt text eol=lf
+*.zip binary

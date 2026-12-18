@@ -7,6 +7,15 @@ function block(values){
  return read(g)[0]
 }
 ;(async()=>{
+ for(const [size,px] of [['small',12],['middle',16],['big',24],['super\u00a0big',32],['pequeño',12],['mediano',16],['en el centro',16],['grande',24],['muy grande',32]]){
+  for(const centered of [false,true]){
+   const fields=centered?['',size,'centrado en la pantalla']:['','','',size,'muestra etiqueta','en X:']
+   let end
+   await interpret([{fields,inputs:['5',40,56]}],s=>end=s,async()=>{},()=>true)
+   assert.equal(end.label.size,px,size)
+   assert.equal(end.label.text,'5')
+  }
+ }
  for(const [name,n,inputs,expected] of [
  ['brillo',15,[['1',538],['0',701],['0',765],['brillo',829]],[0,0,15]],
  ['brillo',255,[['5',538],['0',701],['0',765],['brillo',829]],[0,0,255]],

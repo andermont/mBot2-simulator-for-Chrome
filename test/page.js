@@ -64,6 +64,91 @@
    check(ink()&&ctx.fillStyle==='#d0021b','Pincel')
    check(getComputedStyle(node('i')).backgroundColor==='rgb(10, 20, 30)','LED')
  })
+ await ui('English editor, receive, repeat, label and literal text',async()=>{
+   const saved=[...document.querySelectorAll('svg text,body>button')].map(el=>[el,el.textContent])
+   const en=new Map([['En vivo','Upload Live'],['al recibir','when I receive'],['repite','repeat'],['muestra etiqueta','show label'],['centrado en la pantalla','center of screen'],['grande','big'],['5','print']])
+   try{
+    for(const [el,w] of saved)if(en.has(w))el.textContent=en.get(w)
+    check(api.device(),'Live mode switch')
+    const hat=$('svg [data-shapes=hat]')
+    check(api.words(hat).join(' ')==='al recibir prueba','Event')
+    const rows=api.read(hat).slice(1)
+    let last
+    await api.interpret(rows,s=>last=s,async()=>{},()=>true)
+    check(last.label.text==='print'&&last.label.size===24&&last.label.center,'Label in loop')
+    clickHat();await delay(60)
+    check(api.warning.hidden&&ink(),'Clicking the English event')
+   }finally{for(const [el,w] of saved)el.textContent=w}
+ })
+ await ui('English palette and field order',async()=>{
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  document.body.append(svg)
+  function block(caption,values=[],shape='stack',category=''){
+   const el=document.createElementNS(svg.namespaceURI,'g')
+   el.setAttribute('data-shapes',shape)
+   el.setAttribute('data-category',category)
+   for(const [i,v] of values.entries()){
+    const arg=document.createElementNS(svg.namespaceURI,'g')
+    // Give each field its own position like mBlock, even when text widths differ.
+    arg.setAttribute('transform','translate('+(i*100)+',0)')
+    arg.setAttribute('data-shapes','argument round')
+    arg.setAttribute('data-argument-type',Array.isArray(v)?'dropdown':'text')
+    const label=document.createElementNS(svg.namespaceURI,'text')
+    label.textContent=Array.isArray(v)?v[0]:v
+    arg.append(label);el.append(arg)
+   }
+   for(const w of caption.split('|')){
+    const text=document.createElementNS(svg.namespaceURI,'text')
+    text.textContent=w;el.append(text)
+   }
+   svg.append(el)
+   return el
+  }
+  const cmd=(c,v,k)=>api.read(block(c,v,'stack',k))[0]
+  const expr=(c,v)=>api.expression(block(c,v,'reporter round'))
+  try{
+   for(const [name,px] of [['small',12],['middle',16],['en el centro',16],['big',24],['super\u00a0big',32],['muy\u00a0grande',32]]){
+    let printed
+    await api.interpret([cmd('set print size to',[[name]]),cmd('print',['5'])],s=>printed=s,async()=>{},()=>true)
+    check(printed.labels.get('@print0')?.size===px,'Print size '+name)
+    const labels=[
+     cmd('show label|1|at|center of screen|by|pixel',['5',[name]]),
+     cmd('show label|1|at x:|y|by|pixel',['5','40','56',[name]])
+    ]
+    for(const [index,row] of labels.entries()){
+     let last
+     await api.interpret([row],s=>last=s,async()=>{},()=>true)
+     check(last.label.text==='5'&&last.label.size===px&&last.label.x===(index?40:80)&&last.label.y===(index?56:64),'Label size '+name)
+    }
+   }
+   const voice=cmd('speak',[['English'],'wait'])
+   check(voice.params.string_1==='wait'&&voice.params.language==='English','Voice order')
+   const servo=cmd('increase servo|angle by|°',[['S1'],'30'])
+   check(servo.params.angle==='30'&&servo.params.fieldMenu_1==='S1','Servo order')
+   const strip=cmd('LED strip|LED|displays R:|G:|B:',[['S2'],['3'],'1','2','3'])
+   check(strip.params.fieldMenu_1==='S2'&&strip.params.fieldMenu_2==='3','Strip order')
+   const hat=block('when receiving user cloud broadcast',['repeat'],'hat')
+   check(serviceHat(api.words(hat))==='@nube repeat','English cloud message')
+   check(schoolHat(api.words(block('when|space|key pressed',[],'hat')))==='@tecla space','English key')
+   check(expr('button|B|pressed?').sensor==='B'&&expr('timer(s)').sensor==='tiempo','Sensing')
+   const rows=[cmd('set|wait|to',['4'],'data'),cmd('change|wait|by',['1'],'data'),cmd('add|to|values',['repeat'],'data'),
+    cmd('set volume to|%',['64']),cmd('set brightness to|%',['33']),cmd('LED|displays R|G|B',[['all'],'27','51','99']),
+    cmd('broadcast message|with value|on LAN',['print','42']),cmd('send user cloud broadcast|with value',['wait','17'])]
+   const values=[['join',['Hello',' World'],'Hello World'],['location|highest temperature (℉)',[],'71.6'],
+    ['location|lowest temperature (℃)',[],'10'],['location|sunset|hour',[],'18'],['air quality|location|PM10',[],'15'],
+    ['translate|into',['hello','Chinese'],'你好'],['LAN broadcast|value received',['print'],'42'],
+    ['user cloud broadcast|value received',['wait'],'17'],['volume(%)',[],'64']]
+   for(const [caption,inputs,want] of values){
+    const print=cmd('print',['test'])
+    print.inputs=[expr(caption,inputs)]
+    let last
+    await api.interpret([...rows,print],s=>last=s,async()=>{},()=>true,()=>[])
+    check(last.vars.wait===5&&last.lists.values[0]==='repeat','Names and literals')
+    check(last.light===33&&last.led.every(c=>c?.join(',')==='27,51,99'),'LED')
+    check(last.labels.get('@print0')?.text===want,caption+' expected '+want+' got '+last.labels.get('@print0')?.text)
+   }
+  }finally{svg.remove()}
+ })
  await ui('SVG color picker and Spanish operator in a label',async()=>{
    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
    svg.innerHTML='<g data-shapes="stack"><text>color de pincel</text><g data-argument-type="colour" data-shapes="argument round"><path fill="#123456"/></g><g data-shapes="stack"><text>muestra etiqueta</text><text>1</text><text>centrado en la pantalla</text><g data-shapes="reporter round"><text>une</text><g data-shapes="argument round" data-argument-type="text"><text>mBot2</text></g><text>y</text><g data-shapes="argument round" data-argument-type="text"><text>Simulator</text></g></g><g data-shapes="argument round" data-argument-type="dropdown"><text>grande</text></g></g></g>'

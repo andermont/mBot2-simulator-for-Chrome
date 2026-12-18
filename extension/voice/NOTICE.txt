@@ -1,0 +1,23 @@
+Local speech components for mBot2 Simulator
+
+SVOX Pico
+Copyright (C) 2008-2009 SVOX AG, Baslerstr. 30, 8048 Zuerich, Switzerland
+https://android.googlesource.com/platform/external/svox/+/refs/heads/main/pico/
+
+The Spanish (Spain) and English (US) analysis and synthesis data are unchanged
+from the Android Open Source Project pico/lang directory, Git tree
+ea1785e466b3df5ca955ac3d2418120de0cf259f.
+
+es-ES_ta.bin      3442eed85cdd55207ae2e4bc762aded8a472edc1
+es-ES_zl0_sg.bin  c70257cf1b1475c82a5e623adf81f53dab038b5b
+en-US_ta.bin      943f57ebab9c7a6a389430da3477419eeda40806
+en-US_lh0_sg.bin  b2dfc3949b4b761f5f3b66e749428a2e1e8d50c3
+
+SVOX Pico WebAssembly port by the Echogarden project
+https://github.com/echogarden-project/svoxpico-wasm
+Package @echogarden/svoxpico-wasm 0.2.0
+svoxpico.wasm and svoxpico.mjs (original filename svoxpico.js)
+The JavaScript and WebAssembly contents are unchanged.
+
+See LICENSE for the Apache License, Version 2.0.
+engine.mjs is the integration code for this extension.
