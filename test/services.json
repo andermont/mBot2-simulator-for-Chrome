@@ -1,0 +1,458 @@
+{
+  "play_audio_until_3": {
+    "opcode": "cyberpi.cyberpi_play_audio_until_3",
+    "fields": {},
+    "inputs": {
+      "file_name": [
+        1,
+        [
+          10,
+          "hi"
+        ]
+      ]
+    }
+  },
+  "play_audio_3": {
+    "opcode": "cyberpi.cyberpi_play_audio_3",
+    "fields": {},
+    "inputs": {
+      "file_name": [
+        1,
+        [
+          10,
+          "hi"
+        ]
+      ]
+    }
+  },
+  "start_record": {
+    "opcode": "cyberpi.cyberpi_start_record",
+    "fields": {},
+    "inputs": {}
+  },
+  "stop_record": {
+    "opcode": "cyberpi.cyberpi_stop_record",
+    "fields": {},
+    "inputs": {}
+  },
+  "play_record_until": {
+    "opcode": "cyberpi.cyberpi_play_record_until",
+    "fields": {},
+    "inputs": {}
+  },
+  "play_record": {
+    "opcode": "cyberpi.cyberpi_play_record",
+    "fields": {},
+    "inputs": {}
+  },
+  "play_music_with_tone_and_note_2": {
+    "opcode": "cyberpi.cyberpi_play_music_with_tone_and_note_2",
+    "fields": {},
+    "inputs": {
+      "number_1": [
+        1,
+        [
+          10,
+          "60"
+        ]
+      ],
+      "number_2": [
+        1,
+        [
+          4,
+          "0.25"
+        ]
+      ]
+    }
+  },
+  "play_music_with_note": {
+    "opcode": "cyberpi.cyberpi_play_music_with_note",
+    "fields": {},
+    "inputs": {
+      "fieldMenu_1": [
+        1,
+        [
+          10,
+          "'snare'"
+        ]
+      ],
+      "number_3": [
+        1,
+        [
+          4,
+          "0.25"
+        ]
+      ]
+    }
+  },
+  "add_audio_speed": {
+    "opcode": "cyberpi.cyberpi_add_audio_speed",
+    "fields": {},
+    "inputs": {
+      "number_1": [
+        1,
+        [
+          4,
+          "10"
+        ]
+      ]
+    }
+  },
+  "set_audio_speed": {
+    "opcode": "cyberpi.cyberpi_set_audio_speed",
+    "fields": {},
+    "inputs": {
+      "number_1": [
+        1,
+        [
+          4,
+          "100"
+        ]
+      ]
+    }
+  },
+  "get_audio_speed": {
+    "opcode": "cyberpi.cyberpi_get_audio_speed",
+    "fields": {},
+    "inputs": {}
+  },
+  "add_volume": {
+    "opcode": "cyberpi.cyberpi_add_volume",
+    "fields": {},
+    "inputs": {
+      "number_1": [
+        1,
+        [
+          4,
+          "10"
+        ]
+      ]
+    }
+  },
+  "set_volume": {
+    "opcode": "cyberpi.cyberpi_set_volume",
+    "fields": {},
+    "inputs": {
+      "number_1": [
+        1,
+        [
+          4,
+          "30"
+        ]
+      ]
+    }
+  },
+  "get_volume": {
+    "opcode": "cyberpi.cyberpi_get_volume",
+    "fields": {},
+    "inputs": {}
+  },
+  "set_wifi_broadcast": {
+    "opcode": "cyberpi.cyberpi_set_wifi_broadcast",
+    "fields": {},
+    "inputs": {
+      "message": [
+        1,
+        [
+          10,
+          "message"
+        ]
+      ]
+    }
+  },
+  "set_wifi_broadcast_with_value": {
+    "opcode": "cyberpi.cyberpi_set_wifi_broadcast_with_value",
+    "fields": {},
+    "inputs": {
+      "message": [
+        1,
+        [
+          10,
+          "message"
+        ]
+      ],
+      "value": [
+        1,
+        [
+          10,
+          "1"
+        ]
+      ]
+    }
+  },
+  "wifi_broadcast_when_received_message": {
+    "opcode": "cyberpi.cyberpi_wifi_broadcast_when_received_message",
+    "fields": {},
+    "inputs": {
+      "message": [
+        1,
+        [
+          10,
+          "message"
+        ]
+      ]
+    }
+  },
+  "wifi_broadcast_get_value": {
+    "opcode": "cyberpi.cyberpi_wifi_broadcast_get_value",
+    "fields": {},
+    "inputs": {
+      "message": [
+        1,
+        [
+          10,
+          "message"
+        ]
+      ]
+    }
+  },
+  "set_wifi_channels": {
+    "opcode": "cyberpi.cyberpi_set_wifi_channels",
+    "fields": {
+      "channel": [
+        "6",
+        null
+      ]
+    },
+    "inputs": {}
+  },
+  "wifi_set": {
+    "opcode": "cyberpi.cyberpi_wifi_set",
+    "fields": {},
+    "inputs": {
+      "ssid": [
+        1,
+        [
+          10,
+          "ssid"
+        ]
+      ],
+      "wifipassword": [
+        1,
+        [
+          10,
+          "password"
+        ]
+      ]
+    }
+  },
+  "wifi_is_connect": {
+    "opcode": "cyberpi.cyberpi_wifi_is_connect",
+    "fields": {},
+    "inputs": {}
+  },
+  "wifi_reconnect": {
+    "opcode": "cyberpi.cyberpi_wifi_reconnect",
+    "fields": {},
+    "inputs": {}
+  },
+  "wifi_disconnect": {
+    "opcode": "cyberpi.cyberpi_wifi_disconnect",
+    "fields": {},
+    "inputs": {}
+  },
+  "BLOCK_1610527804319": {
+    "opcode": "cyberpi.BLOCK_1610527804319",
+    "fields": {
+      "fieldMenu_2": [
+        "year",
+        null
+      ],
+      "fieldMenu_1": [
+        "UTC+0",
+        null
+      ]
+    },
+    "inputs": {}
+  },
+  "cloud_get_time_data": {
+    "opcode": "cyberpi.cyberpi_cloud_get_time_data",
+    "fields": {
+      "fieldMenu_1": [
+        "UTC+0",
+        null
+      ]
+    },
+    "inputs": {}
+  },
+  "cloud_read_data": {
+    "opcode": "cyberpi.cyberpi_cloud_read_data",
+    "fields": {
+      "fieldMenu_1": [
+        "year",
+        null
+      ]
+    },
+    "inputs": {}
+  },
+  "speak_with_some_language_3": {
+    "opcode": "cyberpi.cyberpi_speak_with_some_language_3",
+    "fields": {},
+    "inputs": {
+      "string_2": [
+        1,
+        [
+          10,
+          "hello world"
+        ]
+      ],
+      "fieldMenu_1": [
+        1,
+        [
+          10,
+          "zh"
+        ]
+      ]
+    }
+  },
+  "speech_recognition_with_time_3": {
+    "opcode": "cyberpi.cyberpi_speech_recognition_with_time_3",
+    "fields": {},
+    "inputs": {
+      "fieldMenu_1": [
+        1,
+        [
+          10,
+          "chinese"
+        ]
+      ],
+      "number_2": [
+        1,
+        [
+          4,
+          "3"
+        ]
+      ]
+    }
+  },
+  "speech_recognition_result": {
+    "opcode": "cyberpi.cyberpi_speech_recognition_result",
+    "fields": {},
+    "inputs": {}
+  },
+  "translate_to_some_language_2": {
+    "opcode": "cyberpi.cyberpi_translate_to_some_language_2",
+    "fields": {},
+    "inputs": {
+      "string_1": [
+        1,
+        [
+          10,
+          "hello"
+        ]
+      ],
+      "fieldMenu_2": [
+        1,
+        [
+          10,
+          "chinese"
+        ]
+      ]
+    }
+  },
+  "set_cloud_broadcast": {
+    "opcode": "cyberpi.cyberpi_set_cloud_broadcast",
+    "fields": {},
+    "inputs": {
+      "message": [
+        1,
+        [
+          10,
+          "message"
+        ]
+      ]
+    }
+  },
+  "set_cloud_broadcast_with_value": {
+    "opcode": "cyberpi.cyberpi_set_cloud_broadcast_with_value",
+    "fields": {},
+    "inputs": {
+      "message": [
+        1,
+        [
+          10,
+          "message"
+        ]
+      ],
+      "value": [
+        1,
+        [
+          10,
+          "1"
+        ]
+      ]
+    }
+  },
+  "when_cloud_broadcast": {
+    "opcode": "cyberpi.cyberpi_when_cloud_broadcast",
+    "fields": {},
+    "inputs": {
+      "message": [
+        1,
+        [
+          10,
+          "message"
+        ]
+      ]
+    }
+  },
+  "cloud_broadcast_get_value": {
+    "opcode": "cyberpi.cyberpi_cloud_broadcast_get_value",
+    "fields": {},
+    "inputs": {
+      "message": [
+        1,
+        [
+          10,
+          "message"
+        ]
+      ]
+    }
+  },
+  "get_weather_from_internet": {
+    "opcode": "cyberpi.cyberpi_get_weather_from_internet",
+    "fields": {
+      "WEATHER_TYPE": [
+        "0",
+        null
+      ],
+      "LOCATION": [
+        "[\"ubicación\",\"\"]",
+        null
+      ]
+    },
+    "inputs": {}
+  },
+  "get_air_quality_from_internet": {
+    "opcode": "cyberpi.cyberpi_get_air_quality_from_internet",
+    "fields": {
+      "METEOROLOGICAL": [
+        "[\"ubicación\",\"\"]",
+        null
+      ],
+      "aq_type": [
+        "aqi",
+        null
+      ]
+    },
+    "inputs": {}
+  },
+  "get_sun_time_from_internet": {
+    "opcode": "cyberpi.cyberpi_get_sun_time_from_internet",
+    "fields": {
+      "sun_move_type": [
+        "sunrise",
+        null
+      ],
+      "LOCATION": [
+        "[\"ubicación\",\"\"]",
+        null
+      ],
+      "time_type": [
+        "time",
+        null
+      ]
+    },
+    "inputs": {}
+  }
+}

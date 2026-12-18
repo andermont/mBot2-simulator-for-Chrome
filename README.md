@@ -1,46 +1,75 @@
-<img src="icon128.png" width="80" alt="Robot mBot2 Simulator">
+<img src="extension/toolbar128.png" width="80" alt="mBot2 Simulator robot">
 
 # mBot2 Simulator
 
-Prueba tus programas de mBot2 en [mBlock](https://ide.mblock.cc/) sin conectar un robot. El simulador aparece en el propio editor de Chrome. Puedes ver los LED, la pantalla y los movimientos mientras cambias los bloques.
+**English** · [Instrucciones en español](#instalación-en-español) · [Guía completa en español](README.es.md) · [Changelog](CHANGELOG.md)
 
-**[Descargar mBot2 Simulator · beta 0.9.4](https://github.com/andermont/AulaBot/raw/refs/heads/main/mBot2-Simulator.zip)**
+Test your mBot2 programs in [mBlock](https://ide.mblock.cc/) without a physical robot. The simulator runs inside Chrome’s block editor. Watch the LEDs, display and movement as you change your program.
 
-Esta beta mejora las etiquetas en bucles, el selector de color, la miniatura y el arrastre. Añade sensores, motores y puertos simulados. Aún hay variantes de bloques sin comprobar y funciones de red y audio pendientes.
+**[Download mBot2 Simulator · beta 0.10.0](https://github.com/andermont/mBot2-simulator-for-Chrome/raw/refs/heads/main/mBot2-Simulator.zip)**
 
-## Instalación en Chrome
+**Use mBlock in Spanish** so the simulator can read the block labels. For AI, cloud and weather blocks, sign in and switch to **Cargar** mode.
 
-1. Descarga el ZIP del enlace de arriba y descomprímelo en una carpeta que quieras conservar.
-2. Escribe `chrome://extensions` en la barra de direcciones de Chrome.
-3. Activa **Modo de desarrollador** y pulsa **Cargar descomprimida**.
-4. Selecciona la carpeta que contiene `manifest.json`.
-5. Abre o recarga [mBlock](https://ide.mblock.cc/) y usa el editor en español.
+This beta adds simulated speech, translation, weather, local messaging and audio recording. See the [changelog](CHANGELOG.md) for all changes.
 
-**Si ya lo tienes instalado**, descomprime el ZIP en la carpeta que cargaste en Chrome y sustituye los archivos. Pulsa Recargar en la ficha de la extensión en `chrome://extensions`. Guarda tu ejercicio y recarga la pestaña de mBlock. El robot debe mostrar la versión **0.9.4**.
+## Install in Chrome
 
-## Uso
+1. Download the ZIP above and extract it to a folder you want to keep.
+2. Open `chrome://extensions` in Chrome.
+3. Enable **Developer mode** and click **Load unpacked**.
+4. Select the extracted folder containing `manifest.json`.
+5. Open or reload [mBlock](https://ide.mblock.cc/) and set the editor to Spanish.
 
-Selecciona Dispositivos → mBot2 en la vista Bloques. Pulsa un encabezado amarillo «al recibir», la bandera o el evento de inicio. El botón rojo cancela la simulación. También se admiten preguntas del Panda con condiciones simples de igualdad y envío de un mensaje. La extensión cambia entre Objetos y Dispositivos para leerlos. No requiere exportación ni la variable Secuencia.
+## Update
 
-Pulsa el robot para plegarlo o arrástralo para moverlo. Con clic derecho se abren las entradas simuladas. Puedes abrir un archivo .mblock desde ese menú para probarlo sin depender de la lectura del editor. El menú permite variar distancia, luz, sonido, desviación de línea y botones A/B. Estos valores son manuales. Un borde naranja indica un error. Deja el cursor encima para leerlo.
+**If the extension is already installed**, extract the ZIP into the same folder and replace the old files. Click **Reload** on the extension card in `chrome://extensions`. Save your work and reload mBlock. The robot should display **0.10.0**.
 
-## Prueba sin el ejercicio del Panda
-1. Al recibir un mensaje nuevo, fija n a 0.
-2. Repite hasta que n sea mayor que 4. Dentro del bucle cambia n en 1 y espera 0,3 segundos.
-3. Muestra n en una etiqueta centrada. Debe terminar en 5.
-4. Prueba otro programa con avance de 20 cm, giro de 90 grados a la derecha y avance de 10 cm. Arrastra antes el robot al centro.
+## Instalación en español
 
-## Alcance
-El intérprete procesa variables, listas, operaciones aritméticas y lógicas básicas, si/si no, esperas, repeticiones, por siempre, hasta que, mensajes, brillo, LED RGB, varias etiquetas y cambios de color, borrado de pantalla, tonos por frecuencia, avance, retroceso, giro y algunos bloques de velocidad. Se pueden simular varios programas asociados al mismo mensaje en paralelo. Cada ejecución nueva reinicia el estado y cancela la anterior. Los bucles y esperas tienen límites de protección.
+1. [Descarga la beta 0.10.0](https://github.com/andermont/mBot2-simulator-for-Chrome/raw/refs/heads/main/mBot2-Simulator.zip) y descomprime el ZIP en una carpeta que quieras conservar.
+2. Abre `chrome://extensions`, activa **Modo de desarrollador** y pulsa **Cargar descomprimida**.
+3. Selecciona la carpeta que contiene `manifest.json`.
+4. Abre o recarga [mBlock](https://ide.mblock.cc/) en español y selecciona **Dispositivos → mBot2** en la vista **Bloques**.
 
-La representación es aproximada. Se usan 3 píxeles por cm, rueda de 6,5 cm y separación estimada de 12 cm para velocidades diferenciales. El recorrido visible está limitado por la ventana. No hay colisiones, pista, lectura física de sensores, audio grabado, conectividad ni ejecución simultánea equivalente al robot. El texto y el orden visual de los campos afectan al reconocimiento. No se garantiza compatibilidad con todas las variantes. Si hay un robot conectado, mBlock podría enviarle instrucciones independientemente de la simulación.
+Para los bloques de IA, nube y clima, inicia sesión en mBlock y selecciona el modo **Cargar**.
 
-Ejecuta `node test/todo.cjs` desde la carpeta del proyecto. Consulta la [comparativa con la versión pública](test/COMPARATIVA.md) y las [pruebas locales](test/README.md). La compatibilidad de cada bloque con el editor debe comprobarse aparte.
+**Para actualizar**, sustituye los archivos en la misma carpeta, pulsa **Recargar** en la ficha de la extensión, guarda tu ejercicio y recarga mBlock. [Uso, ejemplos y limitaciones en español](README.es.md).
 
-## 0.7.0 · Integración experimental
-El adaptador comprueba si el editor ofrece públicamente Blockly.getMainWorkspace o ScratchBlocks.getMainWorkspace y app.workspace.onBroadcast. Son capacidades independientes. La API de Makeblock se documenta para sus extensiones nativas, por lo que su disponibilidad en la web desde Chrome no está garantizada. No se modifican las funciones internas del editor.
+## Use
 
-Con clic derecho, Blockly disponible indica que se ha recibido un grafo. Último indica cómo se tradujo la última secuencia. Blockly usa identificadores de instrucción, Editor usa etiquetas visibles en español. Mensajes API indica que se pudo registrar el receptor. En los demás casos se interpretan las condiciones sencillas del Panda. El adaptador solo consulta el espacio activo de la pestaña y no envía datos a servidores.
+In **Bloques**, select **Dispositivos → mBot2**. Click a yellow **al recibir** header, the green flag or a startup event. The red stop button cancels the simulation. The simulator can also read simple Panda questions followed by equality checks and broadcasts. It switches between **Objetos** and **Dispositivos** to read them. You can start without exporting a project or creating a variable named `Secuencia`.
 
-Las operaciones nativas admitidas incluyen control, variables, operadores básicos, mensajes, etiquetas, LED RGB y giro. Para otros bloques se intenta la lectura del editor. mBot2 Simulator sigue ejecutando su propio intérprete. No emula el firmware. Ejecuta node pruebas-api.cjs para probar la integración con una API simulada.
+Click the robot to fold it or drag it to move it. Right-click it to adjust distance, light, sound, line offset and buttons A/B. These inputs are manual. You can also open a local `.mblock` file from this menu to bypass visual parsing. An orange border signals an error. Expand the robot and hover over it to read the message.
 
+## Try it without Panda
+
+1. On receiving a new message, set `n` to 0.
+2. Repeat until `n` is greater than 4. Inside the loop, increase `n` by 1 and wait 0.3 seconds.
+3. Display `n` in a centered label after the loop. It should show **5**.
+4. For a second test, drag the robot to the center, move forward 20 cm, turn right 90 degrees and move forward 10 cm.
+
+## Scope of the public beta
+
+The interpreter supports variables, lists, basic arithmetic and logic, branches, waits, loops, messages, brightness, RGB LEDs, multiple labels, color changes, clearing the display, frequency tones, movement, turns and some speed blocks. Multiple scripts can respond to the same message in parallel. Each new run resets state and cancels the previous run. Waits and loops have safety limits.
+
+Motion uses 3 pixels per centimeter, a 6.5 cm wheel diameter and an estimated 12 cm wheel spacing. The viewport limits travel. The public beta does not model collisions, a track, physical sensor input, real network services or hardware-level concurrency. Field order and wording affect recognition. If a robot is connected, mBlock may send it instructions independently.
+
+## Audio, messages and weather
+
+Right-click the robot and expand **Audio, red y datos simulados**. Set a speech transcript, a sample translation and weather readings in the panel. Wi-Fi and cloud messaging are simulated. Do not enter real passwords. To exchange messages across tabs, opt in on both tabs and use the same LAN channel.
+
+The browser synthesizes sounds. Recording captures programmed sounds by default. **Activar micro una vez** requests microphone access for the next recording. Recording stops when interrupted or when the time limit expires. **Apagar micro** stops capture. The simulator does not upload recordings.
+
+## Development and testing
+
+To test the source directly, disable any other copy, load the [extension](extension/) folder unpacked and reload mBlock.
+
+Run `node test/all.cjs` from the repository root. See the [comparison with beta 0.9.4](test/COMPARISON.md) and [test guide](test/README.md). Direct editor compatibility needs separate testing.
+
+## Experimental integration introduced in 0.7.0
+
+The adapter checks independently for a public workspace through `Blockly.getMainWorkspace` or `ScratchBlocks.getMainWorkspace` and for `app.workspace.onBroadcast`. These APIs may be unavailable to Chrome extensions. The adapter leaves editor functions intact and reads only the active workspace in the tab.
+
+Right-click the robot to inspect **Blockly disponible**, **Último** and **Mensajes API**. They indicate whether a block graph was received, how the last sequence was read and whether a message listener was registered. Blockly uses instruction IDs. Editor mode uses Spanish labels and simple Panda conditions.
+
+Native parsing covers control flow, variables, basic operators, messages, labels, RGB LEDs and turns. Other blocks may fall back to visual parsing. The simulator uses its own interpreter and does not emulate firmware. Run `node test/api.cjs` to check the adapter with a mock API.

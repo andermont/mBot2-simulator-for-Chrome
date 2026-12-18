@@ -1,0 +1,62 @@
+{
+  "manifest_version": 3,
+  "name": "mBot2 Simulator",
+  "version": "0.10.0",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://ide.mblock.cc/*"
+      ],
+      "js": [
+        "bridge.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://ide.mblock.cc/*"
+      ],
+      "js": [
+        "education.js",
+        "sounds.js",
+        "services.js",
+        "visual.js",
+        "graph.js",
+        "project.js",
+        "simulator.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Mostrar mBot2 Simulator",
+    "default_icon": {
+      "16": "icon16.png",
+      "32": "icon32.png",
+      "48": "icon48.png",
+      "128": "toolbar128.png"
+    }
+  },
+  "background": {
+    "service_worker": "panel.js"
+  },
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "toolbar128.png"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "robot.svg",
+        "icon128.png"
+      ],
+      "matches": [
+        "https://ide.mblock.cc/*"
+      ]
+    }
+  ],
+  "description": "Simulador de mBot2 para Chrome."
+}
