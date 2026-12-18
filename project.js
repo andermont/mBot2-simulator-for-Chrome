@@ -22,7 +22,7 @@ async function loadProject(file){
        chunks.push(value)
      }
      const {targets}=JSON.parse(await new Blob(chunks).text())
-     const robots=targets.filter(t=>Object.values(t.blocks).some(b=>/^(cyberpi|mbot2)\./.test(b.opcode)))
+     const robots=targets.filter(t=>Object.values(t.blocks).some(b=>/^(cyberpi|mbot2|cyberpi_mbuild_ultrasonic2|mbuild_quad_color_sensor)\./.test(b.opcode)))
      if(!robots.length)throw Error('No hay instrucciones de mBot2 o CyberPi en este archivo')
      const choices=new Map()
      for(const t of targets)if(!robots.includes(t))for(const [k,v] of compileGraph(t.blocks).routes())choices.set(k,v)

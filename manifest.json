@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "AulaBot",
-  "version": "0.9.1",
+  "name": "mBot2 Simulator",
+  "version": "0.9.4",
   "content_scripts": [
     {
       "matches": [
@@ -18,14 +18,17 @@
         "https://ide.mblock.cc/*"
       ],
       "js": [
-        "graph.js", "project.js",
-        "aula.js"
+        "educacion.js",
+        "visual.js",
+        "graph.js",
+        "project.js",
+        "simulator.js"
       ],
       "run_at": "document_idle"
     }
   ],
   "action": {
-    "default_title": "Mostrar AulaBot",
+    "default_title": "Mostrar mBot2 Simulator",
     "default_icon": {
       "16": "icon16.png",
       "32": "icon32.png",

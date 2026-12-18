@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('node:assert/strict')
-const code=fs.readFileSync('aula.js','utf8').split('const host=')[0]
+const code=fs.readFileSync('simulator.js','utf8').split('const host=')[0]
 const {interpret,read}=Function('return '+code+'return {interpret,read}})()')()
 function block(values){
  const children=values.map(([textContent,left])=>({textContent,children:[],getBoundingClientRect:()=>({left}),matches:q=>q==='g[data-shapes]',hasAttribute:()=>true}))

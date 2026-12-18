@@ -1,0 +1,1559 @@
+{
+ "BLOCK_1618382823173": {
+  "opcode": "mbuild_quad_color_sensor.BLOCK_1618382823173",
+  "fields": {
+   "fieldMenu_3": [
+    "green",
+    null
+   ]
+  },
+  "inputs": {
+   "index": [
+    1,
+    [
+     10,
+     "1"
+    ]
+   ]
+  }
+ },
+ "get_sta_with_inputMenu": {
+  "opcode": "mbuild_quad_color_sensor.mbuild_quad_color_sensor_get_sta_with_inputMenu",
+  "fields": {
+   "inputMenu_1": [
+    "line",
+    null
+   ]
+  },
+  "inputs": {
+   "index": [
+    1,
+    [
+     10,
+     "1"
+    ]
+   ],
+   "inputMenu_2": [
+    1,
+    [
+     10,
+     "0"
+    ]
+   ]
+  }
+ },
+ "mbuild_ultrasonic2_get_distance": {
+  "opcode": "cyberpi_mbuild_ultrasonic2.mbuild_ultrasonic2_get_distance",
+  "fields": {},
+  "inputs": {
+   "index": [
+    1,
+    [
+     10,
+     "1"
+    ]
+   ]
+  }
+ },
+ "motor_set_power_cw": {
+  "opcode": "mbot2.mbot2_motor_set_power_cw",
+  "fields": {},
+  "inputs": {
+   "fieldMenu_1": [
+    1,
+    [
+     10,
+     "all"
+    ]
+   ],
+   "number_2": [
+    1,
+    [
+     4,
+     "50"
+    ]
+   ]
+  }
+ },
+ "motor_driver_power_cw": {
+  "opcode": "mbot2.mbot2_motor_driver_power_cw",
+  "fields": {},
+  "inputs": {
+   "number_1": [
+    1,
+    [
+     4,
+     "50"
+    ]
+   ],
+   "number_2": [
+    1,
+    [
+     4,
+     "50"
+    ]
+   ]
+  }
+ },
+ "motor_add_power_cw": {
+  "opcode": "mbot2.mbot2_motor_add_power_cw",
+  "fields": {},
+  "inputs": {
+   "fieldMenu_1": [
+    1,
+    [
+     10,
+     "all"
+    ]
+   ],
+   "power": [
+    1,
+    [
+     4,
+     "10"
+    ]
+   ]
+  }
+ },
+ "servo_set_angle": {
+  "opcode": "mbot2.mbot2_servo_set_angle",
+  "fields": {},
+  "inputs": {
+   "fieldMenu_1": [
+    1,
+    [
+     10,
+     "all"
+    ]
+   ],
+   "angle": [
+    1,
+    [
+     4,
+     "90"
+    ]
+   ]
+  }
+ },
+ "servo_add_angle": {
+  "opcode": "mbot2.mbot2_servo_add_angle",
+  "fields": {},
+  "inputs": {
+   "angle": [
+    1,
+    [
+     4,
+     "10"
+    ]
+   ],
+   "fieldMenu_1": [
+    1,
+    [
+     10,
+     "all"
+    ]
+   ]
+  }
+ },
+ "servo_driver": {
+  "opcode": "mbot2.mbot2_servo_driver",
+  "fields": {},
+  "inputs": {
+   "number_1": [
+    1,
+    [
+     4,
+     "90"
+    ]
+   ],
+   "number_2": [
+    1,
+    [
+     4,
+     "90"
+    ]
+   ],
+   "number_3": [
+    1,
+    [
+     4,
+     "90"
+    ]
+   ],
+   "number_4": [
+    1,
+    [
+     4,
+     "90"
+    ]
+   ]
+  }
+ },
+ "servo_get_angle": {
+  "opcode": "mbot2.mbot2_servo_get_angle",
+  "fields": {},
+  "inputs": {
+   "fieldMenu_1": [
+    1,
+    [
+     10,
+     "S1"
+    ]
+   ]
+  }
+ },
+ "led_show": {
+  "opcode": "mbot2.mbot2_led_show",
+  "fields": {
+   "facePanel": [
+    "123456787654321",
+    null
+   ]
+  },
+  "inputs": {
+   "fieldMenu_1": [
+    1,
+    [
+     10,
+     "all"
+    ]
+   ]
+  }
+ },
+ "led_on_with_color": {
+  "opcode": "mbot2.mbot2_led_on_with_color",
+  "fields": {},
+  "inputs": {
+   "fieldMenu_2": [
+    1,
+    [
+     10,
+     "\"all\""
+    ]
+   ],
+   "fieldMenu_1": [
+    1,
+    [
+     10,
+     "all"
+    ]
+   ],
+   "color_1": [
+    1,
+    [
+     9,
+     "#ef1625"
+    ]
+   ]
+  }
+ },
+ "led_off": {
+  "opcode": "mbot2.mbot2_led_off",
+  "fields": {},
+  "inputs": {
+   "fieldMenu_2": [
+    1,
+    [
+     10,
+     "\"all\""
+    ]
+   ],
+   "fieldMenu_1": [
+    1,
+    [
+     10,
+     "all"
+    ]
+   ]
+  }
+ },
+ "led_add_brightness": {
+  "opcode": "mbot2.mbot2_led_add_brightness",
+  "fields": {},
+  "inputs": {
+   "fieldMenu_1": [
+    1,
+    [
+     10,
+     "all"
+    ]
+   ],
+   "number_1": [
+    1,
+    [
+     4,
+     "10"
+    ]
+   ]
+  }
+ },
+ "led_set_brightness": {
+  "opcode": "mbot2.mbot2_led_set_brightness",
+  "fields": {},
+  "inputs": {
+   "fieldMenu_1": [
+    1,
+    [
+     10,
+     "all"
+    ]
+   ],
+   "number_1": [
+    1,
+    [
+     4,
+     "30"
+    ]
+   ]
+  }
+ },
+ "led_get_brightness": {
+  "opcode": "mbot2.mbot2_led_get_brightness",
+  "fields": {},
+  "inputs": {
+   "fieldMenu_1": [
+    1,
+    [
+     10,
+     "S1"
+    ]
+   ]
+  }
+ },
+ "pin_is_high": {
+  "opcode": "mbot2.mbot2_pin_is_high",
+  "fields": {},
+  "inputs": {
+   "pin_number": [
+    1,
+    [
+     10,
+     "S1"
+    ]
+   ]
+  }
+ },
+ "pin_read_digtial": {
+  "opcode": "mbot2.mbot2_pin_read_digtial",
+  "fields": {},
+  "inputs": {
+   "pin_number": [
+    1,
+    [
+     10,
+     "S1"
+    ]
+   ]
+  }
+ },
+ "pin_use_5V_read_digtial": {
+  "opcode": "mbot2.mbot2_pin_use_5V_read_digtial",
+  "fields": {},
+  "inputs": {
+   "inputMenu_1": [
+    1,
+    [
+     10,
+     "S1"
+    ]
+   ]
+  }
+ },
+ "pin_write_digtial": {
+  "opcode": "mbot2.mbot2_pin_write_digtial",
+  "fields": {},
+  "inputs": {
+   "Digtial_value": [
+    1,
+    [
+     4,
+     "1"
+    ]
+   ],
+   "fieldMenu_1": [
+    1,
+    [
+     10,
+     "all"
+    ]
+   ]
+  }
+ },
+ "mbuild_ultrasonic2_out_of_range": {
+  "opcode": "cyberpi_mbuild_ultrasonic2.mbuild_ultrasonic2_out_of_range",
+  "fields": {},
+  "inputs": {
+   "index": [
+    1,
+    [
+     10,
+     "1"
+    ]
+   ]
+  }
+ },
+ "mbuild_ultrasonic2_set_bri": {
+  "opcode": "cyberpi_mbuild_ultrasonic2.mbuild_ultrasonic2_set_bri",
+  "fields": {},
+  "inputs": {
+   "index": [
+    1,
+    [
+     10,
+     "1"
+    ]
+   ],
+   "order": [
+    1,
+    [
+     10,
+     "\"all\""
+    ]
+   ],
+   "bv": [
+    1,
+    [
+     4,
+     "50"
+    ]
+   ]
+  }
+ },
+ "mbuild_ultrasonic2_add_bri": {
+  "opcode": "cyberpi_mbuild_ultrasonic2.mbuild_ultrasonic2_add_bri",
+  "fields": {},
+  "inputs": {
+   "index": [
+    1,
+    [
+     10,
+     "1"
+    ]
+   ],
+   "order": [
+    1,
+    [
+     10,
+     "\"all\""
+    ]
+   ],
+   "bv": [
+    1,
+    [
+     4,
+     "20"
+    ]
+   ]
+  }
+ },
+ "mbuild_ultrasonic2_get_bri": {
+  "opcode": "cyberpi_mbuild_ultrasonic2.mbuild_ultrasonic2_get_bri",
+  "fields": {},
+  "inputs": {
+   "index": [
+    1,
+    [
+     10,
+     "1"
+    ]
+   ],
+   "order": [
+    1,
+    [
+     10,
+     "1"
+    ]
+   ]
+  }
+ },
+ "mbuild_ultrasonic2_off_led": {
+  "opcode": "cyberpi_mbuild_ultrasonic2.mbuild_ultrasonic2_off_led",
+  "fields": {},
+  "inputs": {
+   "index": [
+    1,
+    [
+     10,
+     "1"
+    ]
+   ],
+   "inputMenu_3": [
+    1,
+    [
+     10,
+     "\"all\""
+    ]
+   ]
+  }
+ },
+ "mbuild_ultrasonic2_show_emotion": {
+  "opcode": "cyberpi_mbuild_ultrasonic2.mbuild_ultrasonic2_show_emotion",
+  "fields": {},
+  "inputs": {
+   "index": [
+    1,
+    [
+     10,
+     "1"
+    ]
+   ],
+   "emotion": [
+    1,
+    [
+     10,
+     "sleepy"
+    ]
+   ]
+  }
+ },
+ "BLOCK_1618397596925": {
+  "opcode": "mbuild_quad_color_sensor.BLOCK_1618397596925",
+  "fields": {
+   "inputMenu_1": [
+    "line",
+    null
+   ]
+  },
+  "inputs": {
+   "index": [
+    1,
+    [
+     10,
+     "1"
+    ]
+   ]
+  }
+ },
+ "BLOCK_1618364921511": {
+  "opcode": "mbuild_quad_color_sensor.BLOCK_1618364921511",
+  "fields": {
+   "inputMenu_1": [
+    "line",
+    null
+   ]
+  },
+  "inputs": {
+   "index": [
+    1,
+    [
+     10,
+     "1"
+    ]
+   ],
+   "inputMenu_2": [
+    1,
+    [
+     10,
+     "0"
+    ]
+   ]
+  }
+ },
+ "BLOCK_1618397679204": {
+  "opcode": "mbuild_quad_color_sensor.BLOCK_1618397679204",
+  "fields": {
+   "inputMenu_1": [
+    "line",
+    null
+   ]
+  },
+  "inputs": {
+   "index": [
+    1,
+    [
+     10,
+     "1"
+    ]
+   ]
+  }
+ },
+ "is_line_and_background": {
+  "opcode": "mbuild_quad_color_sensor.mbuild_quad_color_sensor_is_line_and_background",
+  "fields": {},
+  "inputs": {
+   "inputMenu_2": [
+    1,
+    [
+     10,
+     "R2"
+    ]
+   ],
+   "index": [
+    1,
+    [
+     10,
+     "1"
+    ]
+   ],
+   "inputMenu_3": [
+    1,
+    [
+     10,
+     "line"
+    ]
+   ]
+  }
+ },
+ "get_rgb_gray_light": {
+  "opcode": "mbuild_quad_color_sensor.mbuild_quad_color_sensor_get_rgb_gray_light",
+  "fields": {},
+  "inputs": {
+   "inputMenu_2": [
+    1,
+    [
+     10,
+     "R2"
+    ]
+   ],
+   "index": [
+    1,
+    [
+     10,
+     "1"
+    ]
+   ],
+   "inputMenu_3": [
+    1,
+    [
+     10,
+     "red"
+    ]
+   ]
+  }
+ },
+ "get_off_track": {
+  "opcode": "mbuild_quad_color_sensor.mbuild_quad_color_sensor_get_off_track",
+  "fields": {},
+  "inputs": {
+   "index": [
+    1,
+    [
+     10,
+     "1"
+    ]
+   ]
+  }
+ },
+ "BLOCK_1620904215289": {
+  "opcode": "mbuild_quad_color_sensor.BLOCK_1620904215289",
+  "fields": {},
+  "inputs": {
+   "index": [
+    1,
+    [
+     10,
+     "1"
+    ]
+   ]
+  }
+ },
+ "BLOCK_1626250042594": {
+  "opcode": "mbuild_quad_color_sensor.BLOCK_1626250042594",
+  "fields": {},
+  "inputs": {
+   "index": [
+    1,
+    [
+     10,
+     "1"
+    ]
+   ],
+   "r": [
+    1,
+    [
+     4,
+     "0"
+    ]
+   ],
+   "g": [
+    1,
+    [
+     4,
+     "0"
+    ]
+   ],
+   "b": [
+    1,
+    [
+     4,
+     "0"
+    ]
+   ],
+   "tolerance": [
+    1,
+    [
+     4,
+     "50"
+    ]
+   ]
+  }
+ },
+ "BLOCK_1663048571053": {
+  "opcode": "mbuild_quad_color_sensor.BLOCK_1663048571053",
+  "fields": {
+   "index": [
+    "1",
+    null
+   ]
+  },
+  "inputs": {}
+ },
+ "BLOCK_1663048571165": {
+  "opcode": "mbuild_quad_color_sensor.BLOCK_1663048571165",
+  "fields": {
+   "mode": [
+    "standard",
+    null
+   ]
+  },
+  "inputs": {}
+ },
+ "move_direction_with_time": {
+  "opcode": "mbot2.mbot2_move_direction_with_time",
+  "fields": {
+   "DIRECTION": [
+    "forward",
+    null
+   ]
+  },
+  "inputs": {
+   "POWER": [
+    1,
+    [
+     4,
+     "50"
+    ]
+   ],
+   "TIME": [
+    1,
+    [
+     4,
+     "1"
+    ]
+   ]
+  }
+ },
+ "move_direction_with_rpm": {
+  "opcode": "mbot2.mbot2_move_direction_with_rpm",
+  "fields": {
+   "DIRECTION": [
+    "forward",
+    null
+   ]
+  },
+  "inputs": {
+   "POWER": [
+    1,
+    [
+     4,
+     "50"
+    ]
+   ]
+  }
+ },
+ "move_straight_with_cm_and_inch": {
+  "opcode": "mbot2.mbot2_move_straight_with_cm_and_inch",
+  "fields": {
+   "fieldMenu_3": [
+    "cm",
+    null
+   ],
+   "DIRECTION": [
+    "forward",
+    null
+   ]
+  },
+  "inputs": {
+   "POWER": [
+    1,
+    [
+     4,
+     "100"
+    ]
+   ]
+  }
+ },
+ "cw_and_ccw_with_angle": {
+  "opcode": "mbot2.mbot2_cw_and_ccw_with_angle",
+  "fields": {
+   "fieldMenu_1": [
+    "cw",
+    null
+   ]
+  },
+  "inputs": {
+   "ANGLE": [
+    1,
+    [
+     4,
+     "90"
+    ]
+   ]
+  }
+ },
+ "encoder_motor_set_with_time": {
+  "opcode": "mbot2.mbot2_encoder_motor_set_with_time",
+  "fields": {
+   "fieldMenu_4": [
+    "speed",
+    null
+   ]
+  },
+  "inputs": {
+   "fieldMenu_1": [
+    1,
+    [
+     10,
+     "EM1"
+    ]
+   ],
+   "LEFT_POWER": [
+    1,
+    [
+     4,
+     "50"
+    ]
+   ],
+   "number_3": [
+    1,
+    [
+     4,
+     "1"
+    ]
+   ]
+  }
+ },
+ "encoder_motor_set": {
+  "opcode": "mbot2.mbot2_encoder_motor_set",
+  "fields": {
+   "fieldMenu_4": [
+    "speed",
+    null
+   ]
+  },
+  "inputs": {
+   "inputMenu_1": [
+    1,
+    [
+     10,
+     "EM1"
+    ]
+   ],
+   "LEFT_POWER": [
+    1,
+    [
+     4,
+     "50"
+    ]
+   ]
+  }
+ },
+ "encoder_motor_set_with_time_angle_and_circle": {
+  "opcode": "mbot2.mbot2_encoder_motor_set_with_time_angle_and_circle",
+  "fields": {},
+  "inputs": {
+   "fieldMenu_1": [
+    1,
+    [
+     10,
+     "EM1"
+    ]
+   ],
+   "LEFT_POWER": [
+    1,
+    [
+     4,
+     "180"
+    ]
+   ]
+  }
+ },
+ "encoder_motor_drive_speed2": {
+  "opcode": "mbot2.mbot2_encoder_motor_drive_speed2",
+  "fields": {},
+  "inputs": {
+   "LEFT_POWER": [
+    1,
+    [
+     4,
+     "50"
+    ]
+   ],
+   "RIGHT_POWER": [
+    1,
+    [
+     4,
+     "50"
+    ]
+   ]
+  }
+ },
+ "encoder_motor_drive_power": {
+  "opcode": "mbot2.mbot2_encoder_motor_drive_power",
+  "fields": {},
+  "inputs": {
+   "LEFT_POWER": [
+    1,
+    [
+     4,
+     "50"
+    ]
+   ],
+   "number_2": [
+    1,
+    [
+     4,
+     "50"
+    ]
+   ]
+  }
+ },
+ "encoder_motor_stop": {
+  "opcode": "mbot2.mbot2_encoder_motor_stop",
+  "fields": {
+   "fieldMenu_1": [
+    "ALL",
+    null
+   ]
+  },
+  "inputs": {}
+ },
+ "encoder_motor_get_speed": {
+  "opcode": "mbot2.mbot2_encoder_motor_get_speed",
+  "fields": {
+   "fieldMenu_3": [
+    "speed",
+    null
+   ]
+  },
+  "inputs": {
+   "inputMenu_2": [
+    1,
+    [
+     10,
+     "EM1"
+    ]
+   ]
+  }
+ },
+ "encoder_motor_get_angle": {
+  "opcode": "mbot2.mbot2_encoder_motor_get_angle",
+  "fields": {},
+  "inputs": {
+   "inputMenu_1": [
+    1,
+    [
+     10,
+     "EM1"
+    ]
+   ]
+  }
+ },
+ "encoder_motor_reset_angle": {
+  "opcode": "mbot2.mbot2_encoder_motor_reset_angle",
+  "fields": {},
+  "inputs": {
+   "inputMenu_1": [
+    1,
+    [
+     10,
+     "EM1"
+    ]
+   ]
+  }
+ },
+ "encoder_motor_lock_and_unlock": {
+  "opcode": "mbot2.mbot2_encoder_motor_lock_and_unlock",
+  "fields": {
+   "fieldMenu_2": [
+    "1",
+    null
+   ]
+  },
+  "inputs": {
+   "inputMenu_1": [
+    1,
+    [
+     10,
+     "EM1"
+    ]
+   ]
+  }
+ },
+ "set_para": {
+  "opcode": "mbot2.mbot2_set_para",
+  "fields": {
+   "PARA": [
+    "set_auto",
+    null
+   ]
+  },
+  "inputs": {}
+ },
+ "display_line_chart_add_data": {
+  "opcode": "cyberpi.cyberpi_display_line_chart_add_data",
+  "fields": {},
+  "inputs": {
+   "number_1": [
+    1,
+    [
+     4,
+     "50"
+    ]
+   ]
+  }
+ },
+ "display_bar_chart_set_interval": {
+  "opcode": "cyberpi.cyberpi_display_bar_chart_set_interval",
+  "fields": {},
+  "inputs": {
+   "number_3": [
+    1,
+    [
+     4,
+     "5"
+    ]
+   ]
+  }
+ },
+ "display_bar_chart_add_data": {
+  "opcode": "cyberpi.cyberpi_display_bar_chart_add_data",
+  "fields": {},
+  "inputs": {
+   "number_1": [
+    1,
+    [
+     4,
+     "50"
+    ]
+   ]
+  }
+ },
+ "display_table_add_data_at_row_column_2": {
+  "opcode": "cyberpi.cyberpi_display_table_add_data_at_row_column_2",
+  "fields": {},
+  "inputs": {
+   "string_3": [
+    1,
+    [
+     10,
+     "excel_content"
+    ]
+   ],
+   "fieldMenu_1": [
+    1,
+    [
+     10,
+     "1"
+    ]
+   ],
+   "fieldMenu_2": [
+    1,
+    [
+     10,
+     "1"
+    ]
+   ]
+  }
+ },
+ "display_rotate_to_2": {
+  "opcode": "cyberpi.cyberpi_display_rotate_to_2",
+  "fields": {},
+  "inputs": {
+   "fieldMenu_1": [
+    1,
+    [
+     10,
+     "-90"
+    ]
+   ]
+  }
+ },
+ "play_led_animation_until": {
+  "opcode": "cyberpi.cyberpi_play_led_animation_until",
+  "fields": {
+   "LED_animation": [
+    "rainbow",
+    null
+   ]
+  },
+  "inputs": {}
+ },
+ "show_led": {
+  "opcode": "cyberpi.cyberpi_show_led",
+  "fields": {
+   "ledRing": [
+    "12345",
+    null
+   ]
+  },
+  "inputs": {}
+ },
+ "move_led": {
+  "opcode": "cyberpi.cyberpi_move_led",
+  "fields": {},
+  "inputs": {
+   "led_number": [
+    1,
+    [
+     4,
+     "1"
+    ]
+   ]
+  }
+ },
+ "restart": {
+  "opcode": "cyberpi.cyberpi_restart",
+  "fields": {},
+  "inputs": {}
+ },
+ "follow_mblock_sprite": {
+  "opcode": "cyberpi.cyberpi_follow_mblock_sprite",
+  "fields": {},
+  "inputs": {
+   "spriteMenu_1": [
+    1,
+    [
+     10,
+     "Panda"
+    ]
+   ],
+   "GRADE": [
+    1,
+    [
+     10,
+     "0.2"
+    ]
+   ]
+  }
+ },
+ "detect_action": {
+  "opcode": "cyberpi.cyberpi_detect_action",
+  "fields": {
+   "tilt": [
+    "waveup",
+    null
+   ]
+  },
+  "inputs": {}
+ },
+ "shaked_value": {
+  "opcode": "cyberpi.cyberpi_shaked_value",
+  "fields": {},
+  "inputs": {}
+ },
+ "wave_angle": {
+  "opcode": "cyberpi.cyberpi_wave_angle",
+  "fields": {},
+  "inputs": {}
+ },
+ "wave_speed": {
+  "opcode": "cyberpi.cyberpi_wave_speed",
+  "fields": {},
+  "inputs": {}
+ },
+ "tilt_degree": {
+  "opcode": "cyberpi.cyberpi_tilt_degree",
+  "fields": {
+   "rotation": [
+    "up",
+    null
+   ]
+  },
+  "inputs": {}
+ },
+ "axis_acceleration": {
+  "opcode": "cyberpi.cyberpi_axis_acceleration",
+  "fields": {
+   "axis": [
+    "x",
+    null
+   ]
+  },
+  "inputs": {}
+ },
+ "axis_angle_speed": {
+  "opcode": "cyberpi.cyberpi_axis_angle_speed",
+  "fields": {
+   "axis": [
+    "x",
+    null
+   ]
+  },
+  "inputs": {}
+ },
+ "axis_rotation_angle": {
+  "opcode": "cyberpi.cyberpi_axis_rotation_angle",
+  "fields": {
+   "axis": [
+    "x",
+    null
+   ]
+  },
+  "inputs": {}
+ },
+ "reset_axis_rotation_angle": {
+  "opcode": "cyberpi.cyberpi_reset_axis_rotation_angle",
+  "fields": {
+   "axis": [
+    "all",
+    null
+   ]
+  },
+  "inputs": {}
+ },
+ "reset_yaw": {
+  "opcode": "cyberpi.cyberpi_reset_yaw",
+  "fields": {},
+  "inputs": {}
+ },
+ "direction_key_press": {
+  "opcode": "cyberpi.cyberpi_direction_key_press",
+  "fields": {
+   "fieldMenu_1": [
+    "middle",
+    null
+   ]
+  },
+  "inputs": {}
+ },
+ "direction_key_count": {
+  "opcode": "cyberpi.cyberpi_direction_key_count",
+  "fields": {
+   "fieldMenu_1": [
+    "middle",
+    null
+   ]
+  },
+  "inputs": {}
+ },
+ "direction_key_count_reset": {
+  "opcode": "cyberpi.cyberpi_direction_key_count_reset",
+  "fields": {
+   "fieldMenu_1": [
+    "middle",
+    null
+   ]
+  },
+  "inputs": {}
+ },
+ "button_press": {
+  "opcode": "cyberpi.cyberpi_button_press",
+  "fields": {
+   "fieldMenu_1": [
+    "a",
+    null
+   ]
+  },
+  "inputs": {}
+ },
+ "button_count": {
+  "opcode": "cyberpi.cyberpi_button_count",
+  "fields": {
+   "fieldMenu_1": [
+    "a",
+    null
+   ]
+  },
+  "inputs": {}
+ },
+ "button_count_reset": {
+  "opcode": "cyberpi.cyberpi_button_count_reset",
+  "fields": {
+   "fieldMenu_1": [
+    "a",
+    null
+   ]
+  },
+  "inputs": {}
+ },
+ "name": {
+  "opcode": "cyberpi.cyberpi_name",
+  "fields": {},
+  "inputs": {}
+ },
+ "battery_macaddress_blename_and_so_on": {
+  "opcode": "cyberpi.cyberpi_battery_macaddress_blename_and_so_on",
+  "fields": {
+   "fieldMenu_1": [
+    "battery",
+    null
+   ]
+  },
+  "inputs": {}
+ },
+ "when_direction_key_press": {
+  "opcode": "cyberpi.cyberpi_when_direction_key_press",
+  "fields": {
+   "fieldMenu_2": [
+    "up",
+    null
+   ]
+  },
+  "inputs": {}
+ },
+ "when_detect_attitude": {
+  "opcode": "cyberpi.cyberpi_when_detect_attitude",
+  "fields": {
+   "tilt": [
+    "is_tiltleft",
+    null
+   ]
+  },
+  "inputs": {}
+ },
+ "when_detect_action": {
+  "opcode": "cyberpi.cyberpi_when_detect_action",
+  "fields": {
+   "tilt": [
+    "is_waveleft",
+    null
+   ]
+  },
+  "inputs": {}
+ },
+ "when_sensor_value_bigger_or_smaller_than": {
+  "opcode": "cyberpi.cyberpi_when_sensor_value_bigger_or_smaller_than",
+  "fields": {
+   "fieldMenu_2": [
+    "light_sensor",
+    null
+   ],
+   "fieldMenu_3": [
+    "greater",
+    null
+   ]
+  },
+  "inputs": {
+   "number_3": [
+    1,
+    [
+     4,
+     "50"
+    ]
+   ]
+  }
+ },
+ "event_whenkeypressed": {
+  "opcode": "event_whenkeypressed",
+  "fields": {
+   "KEY_OPTION": [
+    "space",
+    null
+   ]
+  },
+  "inputs": {}
+ },
+ "motor_get_power_cw": {
+  "opcode": "mbot2.mbot2_motor_get_power_cw",
+  "fields": {},
+  "inputs": {
+   "fieldMenu_1": [
+    1,
+    [
+     10,
+     "M1"
+    ]
+   ]
+  }
+ },
+ "motor_stop_power": {
+  "opcode": "mbot2.mbot2_motor_stop_power",
+  "fields": {},
+  "inputs": {
+   "fieldMenu_1": [
+    1,
+    [
+     10,
+     "all"
+    ]
+   ]
+  }
+ },
+ "servo_release_angle": {
+  "opcode": "mbot2.mbot2_servo_release_angle",
+  "fields": {},
+  "inputs": {
+   "fieldMenu_1": [
+    1,
+    [
+     10,
+     "all"
+    ]
+   ]
+  }
+ },
+ "servo_reset_angle_to_zero": {
+  "opcode": "mbot2.mbot2_servo_reset_angle_to_zero",
+  "fields": {},
+  "inputs": {
+   "fieldMenu_1": [
+    1,
+    [
+     10,
+     "all"
+    ]
+   ]
+  }
+ },
+ "led_on_with_rgb": {
+  "opcode": "mbot2.mbot2_led_on_with_rgb",
+  "fields": {},
+  "inputs": {
+   "fieldMenu_2": [
+    1,
+    [
+     10,
+     "\"all\""
+    ]
+   ],
+   "fieldMenu_1": [
+    1,
+    [
+     10,
+     "all"
+    ]
+   ],
+   "r": [
+    1,
+    [
+     4,
+     "255"
+    ]
+   ],
+   "g": [
+    1,
+    [
+     4,
+     "0"
+    ]
+   ],
+   "b": [
+    1,
+    [
+     4,
+     "0"
+    ]
+   ]
+  }
+ },
+ "led_move_with_cycle": {
+  "opcode": "mbot2.mbot2_led_move_with_cycle",
+  "fields": {},
+  "inputs": {
+   "fieldMenu_1": [
+    1,
+    [
+     10,
+     "all"
+    ]
+   ],
+   "number_2": [
+    1,
+    [
+     4,
+     "1"
+    ]
+   ],
+   "number_3": [
+    1,
+    [
+     4,
+     "15"
+    ]
+   ]
+  }
+ },
+ "pin_set_pwm_with_duty_and_frquency": {
+  "opcode": "mbot2.mbot2_pin_set_pwm_with_duty_and_frquency",
+  "fields": {},
+  "inputs": {
+   "pin_number": [
+    1,
+    [
+     10,
+     "all"
+    ]
+   ],
+   "PWM_value": [
+    1,
+    [
+     4,
+     "50"
+    ]
+   ],
+   "fieldMenu_3": [
+    1,
+    [
+     10,
+     "2000"
+    ]
+   ]
+  }
+ },
+ "detect_attitude": {
+  "opcode": "cyberpi.cyberpi_detect_attitude",
+  "fields": {
+   "tilt": [
+    "tiltforward",
+    null
+   ]
+  },
+  "inputs": {}
+ },
+ "control_for_new": {
+  "opcode": "control_for_new",
+  "fields": {
+   "VARIABLE": [
+    "i",
+    null
+   ]
+  },
+  "inputs": {
+   "start": [
+    1,
+    [
+     4,
+     "0"
+    ]
+   ],
+   "end": [
+    1,
+    [
+     4,
+     "4"
+    ]
+   ],
+   "step": [
+    1,
+    [
+     4,
+     "1"
+    ]
+   ]
+  }
+ },
+ "python_insert": {
+  "opcode": "cyberpi.cyberpi_python_insert",
+  "fields": {},
+  "inputs": {
+   "string_1": [
+    1,
+    [
+     10,
+     "cyberpi.console.print(\"hello world\")"
+    ]
+   ]
+  }
+ },
+ "makex_mode": {
+  "opcode": "cyberpi.cyberpi_makex_mode",
+  "fields": {
+   "fieldMenu_1": [
+    "auto",
+    null
+   ]
+  },
+  "inputs": {}
+ }
+}

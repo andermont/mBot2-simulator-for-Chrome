@@ -1,6 +1,6 @@
 const fs=require('fs'),assert=require('node:assert/strict')
 const read=n=>fs.readFileSync(__dirname+'/'+n+'.js','utf8')
-const {interpret,loadProject}=Function('return '+read('aula').split('const host=')[0]+read('graph')+'\n'+read('project')+';return {interpret,loadProject}})()')()
+const {interpret,loadProject}=Function('return '+read('simulator').split('const host=')[0]+read('graph')+'\n'+read('project')+';return {interpret,loadProject}})()')()
 ;(async()=>{
  const [{graph}]=await loadProject(new Blob([fs.readFileSync(process.argv[2] || '../Praktika_2.2_34.mblock')]))
  let t=0,last='',levels=new Set()

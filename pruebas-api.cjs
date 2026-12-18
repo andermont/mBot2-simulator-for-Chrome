@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
-const code=fs.readFileSync(__dirname+'/aula.js','utf8').split('const host=')[0]
+const code=fs.readFileSync(__dirname+'/simulator.js','utf8').split('const host=')[0]
 const {interpret,compileGraph}=Function('return '+code+fs.readFileSync(__dirname+'/graph.js','utf8')+';return {interpret,compileGraph}})()')()
 let id=0
 function block(type,fields={},inputs={},next=null){

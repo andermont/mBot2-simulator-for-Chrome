@@ -1,6 +1,6 @@
 const fs=require('fs'),assert=require('node:assert/strict')
 const read=n=>fs.readFileSync(__dirname+'/'+n+'.js','utf8')
-const js=read('aula')
+const js=read('simulator')
 const {interpret,loadProject}=Function('return '+js.split('const host=')[0]+read('graph')+'\n'+read('project')+';return {interpret,loadProject}})()')()
 let frame=[]
 const ctx={clearRect(){frame=[]},fillText(...args){frame.push(args)}}

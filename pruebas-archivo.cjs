@@ -1,6 +1,6 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
 const read=name=>fs.readFileSync(__dirname+'/'+name+'.js','utf8')
-const {interpret,loadProject}=Function('return '+read('aula').split('const host=')[0]+read('graph')+'\n'+read('project')+';return {interpret,loadProject}})()')()
+const {interpret,loadProject}=Function('return '+read('simulator').split('const host=')[0]+read('graph')+'\n'+read('project')+';return {interpret,loadProject}})()')()
 ;(async()=>{
 for(const path of process.argv.slice(2)){
  const file=new Blob([fs.readFileSync(path)])

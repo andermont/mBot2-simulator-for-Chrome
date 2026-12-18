@@ -1,7 +1,7 @@
 // Read-only adapter for public APIs when available in the editor page.
 // Only the current block workspace is read. No project data leaves this tab.
 (()=>{
- const prefix='aulabot07:'
+ const prefix='mbot2-simulator:'
  let listening=false
  function reply(data){
    const text=JSON.stringify(data)
@@ -30,11 +30,15 @@
      if(depth>250||++count>4000)throw Error('Proyecto demasiado grande')
      if(blocks[b.id])return b.id
      const item=blocks[b.id]={opcode:b.type,topLevel,inputs:{},fields:{},shadow:b.isShadow?.()||false,disabled:b.disabled===true||b.isEnabled?.()===false}
+     if(/^procedures_(prototype|call)$/.test(b.type)){
+       const xml=b.mutationToDom?.()
+       if(xml)item.mutation=Object.fromEntries(['proccode','argumentids','argumentnames'].map(k=>[k,xml.getAttribute(k)]))
+     }
      for(const input of b.inputList){
        for(const f of input.fieldRow||[]){
          if(!f.name)continue
          const value=f.getValue()
-         item.fields[f.name]=[/^(VARIABLE|BROADCAST_OPTION)$/.test(f.name)?f.getText():value,null]
+         item.fields[f.name]=[/^(VARIABLE|LIST|BROADCAST_OPTION)$/.test(f.name)?f.getText():value,null]
        }
        const child=b.getInputTargetBlock(input.name)
        if(child)item.inputs[input.name]=[2,visit(child,false,depth+1)]

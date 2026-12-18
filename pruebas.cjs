@@ -1,5 +1,5 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
-const code=fs.readFileSync(__dirname+'/aula.js','utf8').split('const host=')[0]
+const code=fs.readFileSync(__dirname+'/simulator.js','utf8').split('const host=')[0]
 const {interpret,sensors}=Function('return '+code+'return {interpret,sensors}})()')()
 const row=(fields,...inputs)=>({fields:fields.split('|'),inputs})
 const expr=(op,...values)=>({op,values})
